@@ -1,0 +1,3233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a1a2e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ProfeApp">
+<title>ProfeApp — Gestión Educativa</title>
+<link rel="manifest" href="data:application/json,{"name":"ProfeApp","short_name":"ProfeApp","start_url":".","display":"standalone","background_color":"#0f0f1a","theme_color":"#1a1a2e"}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>/* ============================================
+   PROFEAPP — Estilos principales
+   Diseño: Vibrante, deportivo, intuitivo
+============================================ */
+
+:root {
+  --primary: #FF6B35;
+  --primary-dark: #e55a26;
+  --secondary: #2EC4B6;
+  --accent: #FFD166;
+  --purple: #9B5DE5;
+  --green: #06D6A0;
+  --red: #EF476F;
+  --blue: #118AB2;
+
+  --bg: #0f0f1a;
+  --bg2: #1a1a2e;
+  --bg3: #16213e;
+  --card: #1e2140;
+  --card2: #252847;
+  --border: rgba(255,255,255,0.08);
+  --text: #f0f0f8;
+  --text2: #a0a0c0;
+  --text3: #6060a0;
+
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  --shadow-sm: 0 4px 16px rgba(0,0,0,0.3);
+
+  --header-h: 60px;
+  --nav-h: 70px;
+  --font: 'Nunito', sans-serif;
+  --font-display: 'Syne', sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+}
+
+/* ===== SPLASH ===== */
+.splash {
+  position: fixed; inset: 0;
+  background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #16213e 100%);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  z-index: 9999;
+  transition: opacity 0.5s ease;
+}
+.splash.fade-out { opacity: 0; pointer-events: none; }
+.splash-logo { text-align: center; }
+.splash-icon { font-size: 64px; animation: bounce 1s ease infinite alternate; }
+.splash-title {
+  font-family: var(--font-display);
+  font-size: 42px; font-weight: 800;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  margin: 8px 0 4px;
+}
+.splash-sub { color: var(--text2); font-size: 14px; }
+.splash-loader {
+  display: flex; gap: 8px; margin-top: 48px;
+}
+.splash-loader span {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--primary); opacity: 0.3;
+  animation: pulse 0.8s ease infinite;
+}
+.splash-loader span:nth-child(2) { animation-delay: 0.2s; background: var(--secondary); }
+.splash-loader span:nth-child(3) { animation-delay: 0.4s; background: var(--accent); }
+
+@keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+@keyframes pulse { 0%,100% { opacity: 0.3; transform: scale(1); } 50% { opacity: 1; transform: scale(1.3); } }
+
+/* ===== APP LAYOUT ===== */
+.app {
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column;
+  background: var(--bg);
+}
+.hidden { display: none !important; }
+
+/* ===== HEADER ===== */
+.header {
+  height: var(--header-h);
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 16px;
+  gap: 12px;
+  position: relative;
+  z-index: 100;
+  flex-shrink: 0;
+}
+.header-center {
+  flex: 1; display: flex; align-items: center; gap: 8px; justify-content: center;
+}
+.header-icon { font-size: 22px; }
+.header-title {
+  font-family: var(--font-display);
+  font-size: 20px; font-weight: 800;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.btn-back {
+  background: none; border: none; color: var(--primary);
+  font-size: 32px; cursor: pointer; padding: 0 4px;
+  line-height: 1; font-weight: 300;
+  width: 36px; flex-shrink: 0;
+}
+.btn-menu {
+  background: none; border: none; color: var(--text2);
+  cursor: pointer; padding: 8px; border-radius: 8px;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.btn-menu:active { background: var(--card); color: var(--secondary); }
+
+/* ===== MAIN ===== */
+.main {
+  flex: 1; overflow: hidden; position: relative;
+}
+.screen {
+  position: absolute; inset: 0;
+  overflow-y: auto; overflow-x: hidden;
+  padding-bottom: calc(var(--nav-h) + 16px);
+  display: none;
+  animation: slideIn 0.25s ease;
+}
+.screen.active { display: block; }
+@keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+
+/* ===== HOME ===== */
+.home-greeting {
+  padding: 20px 20px 0;
+}
+.greeting-sub {
+  font-size: 22px; font-weight: 800;
+  color: var(--text);
+}
+.greeting-date { font-size: 13px; color: var(--text2); margin-top: 2px; }
+
+.quick-stats {
+  display: flex; gap: 10px;
+  padding: 16px 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.quick-stats::-webkit-scrollbar { display: none; }
+.stat-card {
+  flex-shrink: 0;
+  background: var(--card);
+  border-radius: var(--radius-sm);
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  min-width: 100px;
+  text-align: center;
+}
+.stat-number { font-size: 28px; font-weight: 900; color: var(--primary); }
+.stat-label { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: 16px; font-weight: 700;
+  color: var(--text2);
+  padding: 0 20px 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.schools-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 0 20px;
+}
+.school-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 20px 16px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+  min-height: 140px;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.school-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 4px;
+}
+.school-card.c0::before { background: linear-gradient(90deg, var(--primary), var(--accent)); }
+.school-card.c1::before { background: linear-gradient(90deg, var(--secondary), var(--green)); }
+.school-card.c2::before { background: linear-gradient(90deg, var(--purple), var(--blue)); }
+.school-card.c3::before { background: linear-gradient(90deg, var(--red), var(--primary)); }
+.school-card:active { transform: scale(0.97); }
+.school-emoji { font-size: 28px; margin-bottom: 8px; }
+.school-name { font-weight: 800; font-size: 14px; line-height: 1.3; color: var(--text); }
+.school-meta { font-size: 11px; color: var(--text2); margin-top: 6px; }
+.school-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,0.1); border-radius: 20px;
+  padding: 2px 8px; font-size: 11px; font-weight: 700;
+  margin-top: 8px; color: var(--text);
+}
+
+.fab {
+  position: fixed; bottom: calc(var(--nav-h) + 20px); right: 20px;
+  width: 56px; height: 56px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  border: none; color: white; font-size: 28px;
+  cursor: pointer; box-shadow: 0 4px 20px rgba(255,107,53,0.5);
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s; z-index: 50;
+}
+.fab:active { transform: scale(0.93); }
+
+/* ===== SCHOOL HERO ===== */
+.school-hero {
+  padding: 24px 20px 20px;
+  background: linear-gradient(180deg, var(--bg3) 0%, var(--bg) 100%);
+}
+.school-hero-emoji { font-size: 40px; }
+.school-hero-name {
+  font-family: var(--font-display);
+  font-size: 22px; font-weight: 800;
+  color: var(--text); margin-top: 8px;
+}
+.school-hero-meta { font-size: 13px; color: var(--text2); margin-top: 4px; }
+
+/* ===== PREVIEW BOX ===== */
+.preview-box {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text);
+  max-height: 55vh;
+  overflow-y: auto;
+  margin-bottom: 16px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: var(--font);
+}
+.preview-box strong { color: var(--text); font-weight: 800; }
+.preview-box em { color: var(--text2); font-style: normal; font-size: 12px; }
+
+
+.btn-edit-hero {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid var(--border);
+  color: var(--text2);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-edit-hero:hover, .btn-edit-hero:active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.btn-edit-small {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--border);
+  color: var(--text2);
+  font-size: 14px;
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+.btn-edit-small:hover, .btn-edit-small:active {
+  background: var(--primary); border-color: var(--primary); color: #fff;
+}
+
+.tabs-container { flex: 1; }
+.tabs {
+  display: flex;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 0 12px;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  flex-shrink: 0;
+  background: none; border: none; color: var(--text2);
+  padding: 14px 16px; font-size: 13px; font-weight: 700;
+  cursor: pointer; position: relative;
+  transition: color 0.2s;
+  white-space: nowrap;
+  font-family: var(--font);
+}
+.tab.active { color: var(--primary); }
+.tab.active::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+  background: var(--primary); border-radius: 3px 3px 0 0;
+}
+.tab-content { display: none; padding: 16px; }
+.tab-content.active { display: block; }
+
+/* ===== COURSES ===== */
+.courses-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.course-item {
+  background: var(--card);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  display: flex; align-items: center; gap: 12px;
+  transition: all 0.2s;
+}
+.course-item:active { background: var(--card2); transform: scale(0.98); }
+.course-badge {
+  width: 44px; height: 44px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 14px; flex-shrink: 0;
+}
+.badge-primary { background: rgba(255,107,53,0.2); color: var(--primary); }
+.badge-secondary { background: rgba(46,196,182,0.2); color: var(--secondary); }
+.badge-superior { background: rgba(155,93,229,0.2); color: var(--purple); }
+.course-info { flex: 1; }
+.course-name { font-weight: 800; font-size: 15px; }
+.course-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.course-arrow { color: var(--text3); font-size: 20px; }
+
+.btn-add-course {
+  width: 100%; padding: 14px;
+  background: var(--card);
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text2); font-size: 14px; font-weight: 700;
+  cursor: pointer; transition: all 0.2s;
+  font-family: var(--font);
+}
+.btn-add-course:active { border-color: var(--primary); color: var(--primary); }
+
+/* ===== COURSE HERO ===== */
+.course-hero {
+  padding: 20px 20px 16px;
+  background: linear-gradient(180deg, var(--bg3) 0%, var(--bg) 100%);
+}
+.course-hero-title {
+  font-family: var(--font-display);
+  font-size: 24px; font-weight: 800; color: var(--text);
+}
+.course-hero-meta { font-size: 13px; color: var(--text2); margin-top: 4px; }
+.level-chip {
+  display: inline-flex; padding: 4px 12px;
+  border-radius: 20px; font-size: 12px; font-weight: 700;
+  margin-top: 8px;
+}
+
+/* ===== STUDENTS ===== */
+.students-search { margin-bottom: 12px; }
+.students-search input {
+  width: 100%; padding: 12px 16px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--text);
+  font-size: 14px; font-family: var(--font);
+  outline: none;
+}
+.students-search input::placeholder { color: var(--text3); }
+.students-search input:focus { border-color: var(--primary); }
+
+.students-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.student-item {
+  background: var(--card);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  display: flex; align-items: center; gap: 12px;
+  transition: all 0.2s;
+}
+.student-item:active { background: var(--card2); }
+.student-avatar {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 16px; color: white;
+  flex-shrink: 0; overflow: hidden;
+}
+.student-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.student-info { flex: 1; }
+.student-name { font-weight: 800; font-size: 14px; }
+.student-sub { font-size: 12px; color: var(--text2); margin-top: 1px; }
+.student-badges { display: flex; gap: 4px; margin-top: 4px; }
+.badge-ok { background: rgba(6,214,160,0.2); color: var(--green); padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; }
+.badge-warn { background: rgba(239,71,111,0.2); color: var(--red); padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; }
+
+/* ===== ATTENDANCE ===== */
+.attendance-header {
+  display: flex; gap: 10px; align-items: center; margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.attendance-header input[type="date"] {
+  flex: 1; min-width: 160px;
+  padding: 10px 14px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--text);
+  font-family: var(--font); font-size: 14px; outline: none;
+}
+.btn-parte {
+  padding: 10px 14px;
+  background: linear-gradient(135deg, var(--secondary), var(--green));
+  border: none; border-radius: var(--radius-sm);
+  color: white; font-weight: 700; font-size: 13px;
+  cursor: pointer; font-family: var(--font); white-space: nowrap;
+}
+.btn-equipos {
+  padding: 10px 14px;
+  background: linear-gradient(135deg, var(--purple), var(--blue));
+  border: none; border-radius: var(--radius-sm);
+  color: white; font-weight: 700; font-size: 13px;
+  cursor: pointer; font-family: var(--font); white-space: nowrap;
+}
+
+/* ===== TEAM BUILDER ===== */
+.team-subtitle { color: var(--text2); font-size: 14px; margin-bottom: 16px; }
+.team-num-selector { display: flex; gap: 8px; flex-wrap: wrap; }
+.team-num-btn {
+  width: 48px; height: 48px; border-radius: 12px;
+  border: 2px solid var(--border); background: var(--card);
+  color: var(--text2); font-size: 18px; font-weight: 900;
+  cursor: pointer; transition: all 0.15s; font-family: var(--font);
+}
+.team-num-btn.selected {
+  border-color: var(--purple); background: rgba(155,93,229,0.2); color: var(--purple);
+}
+.team-card {
+  background: var(--card); border-radius: var(--radius-sm);
+  border: 1px solid var(--border); border-left: 4px solid var(--primary);
+  padding: 14px 16px; margin-bottom: 10px;
+}
+.team-header {
+  font-weight: 900; font-size: 15px; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 8px;
+}
+.team-count {
+  font-size: 12px; color: var(--text2); font-weight: 600;
+  background: rgba(255,255,255,0.08); border-radius: 20px;
+  padding: 2px 8px; margin-left: auto;
+}
+.team-members { display: flex; flex-direction: column; gap: 5px; }
+.team-member {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+}
+.team-member:last-child { border-bottom: none; }
+.team-member-num { color: var(--text3); font-weight: 700; width: 20px; font-size: 12px; }
+.attendance-list { display: flex; flex-direction: column; gap: 8px; }
+.attendance-item {
+  background: var(--card);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+  transition: background 0.15s;
+}
+/* Row color highlights */
+.att-row-p { border-left: 3px solid var(--green); }
+.att-row-a { border-left: 3px solid var(--red); background: rgba(239,71,111,0.06); }
+.att-row-t { border-left: 3px solid var(--accent); }
+.att-row-s { border-left: 3px solid var(--purple); }
+
+/* Summary bar */
+.att-summary {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  padding: 10px 16px;
+  background: var(--bg2);
+  border-radius: var(--radius-sm);
+  margin-bottom: 4px;
+}
+.att-sum-chip {
+  font-size: 12px; font-weight: 800;
+  padding: 4px 10px; border-radius: 20px;
+}
+.att-sum-chip.att-p { background: rgba(6,214,160,0.15); color: var(--green); }
+.att-sum-chip.att-a { background: rgba(239,71,111,0.15); color: var(--red); }
+.att-sum-chip.att-t { background: rgba(255,209,102,0.15); color: var(--accent); }
+.att-sum-chip.att-s { background: rgba(155,93,229,0.15); color: var(--purple); }
+
+.att-name { flex: 1; font-weight: 700; font-size: 14px; min-width: 0; }
+.att-controls { display: flex; gap: 5px; flex-wrap: wrap; }
+.att-btn {
+  padding: 7px 9px; border-radius: 8px; font-size: 12px; font-weight: 900;
+  border: 2px solid var(--border);
+  background: var(--bg); color: var(--text2);
+  cursor: pointer; transition: all 0.15s;
+  font-family: var(--font); line-height: 1;
+  min-width: 36px; text-align: center;
+}
+/* Colores base (sin seleccionar) */
+.att-btn.att-p  { border-color: rgba(6,214,160,0.3);  color: var(--green); }
+.att-btn.att-a  { border-color: rgba(239,71,111,0.3); color: var(--red); }
+.att-btn.att-t  { border-color: rgba(255,209,102,0.3);color: var(--accent); }
+.att-btn.att-saf{ border-color: rgba(155,93,229,0.3); color: var(--purple); }
+/* Activos (seleccionado) */
+.att-btn.att-p.att-active  { background: var(--green);  border-color: var(--green);  color: white; }
+.att-btn.att-a.att-active  { background: var(--red);    border-color: var(--red);    color: white; }
+.att-btn.att-t.att-active  { background: var(--accent); border-color: var(--accent); color: #333; }
+.att-btn.att-saf.att-active{ background: var(--purple); border-color: var(--purple); color: white; }
+
+/* Superior: 2 horas */
+.attendance-item-superior { flex-direction: column; align-items: flex-start; gap: 8px; }
+.att-hours { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.att-hour-row { display: flex; align-items: center; gap: 8px; }
+.att-hour-label { font-size: 11px; color: var(--text3); font-weight: 900; width: 22px; flex-shrink: 0; }
+
+/* ===== EVALUACIONES ===== */
+.evals-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.eval-card {
+  background: var(--card);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.eval-header {
+  padding: 14px 16px;
+  display: flex; align-items: center; gap: 10px; cursor: pointer;
+}
+.eval-title { flex: 1; font-weight: 800; font-size: 14px; }
+.eval-desc { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.eval-chevron { color: var(--text3); transition: transform 0.2s; }
+.eval-card.open .eval-chevron { transform: rotate(180deg); }
+.eval-grades { padding: 0 16px 14px; display: none; flex-direction: column; gap: 8px; }
+.eval-card.open .eval-grades { display: flex; }
+.eval-grade-row {
+  display: flex; align-items: center; gap: 10px;
+}
+.eval-grade-name { flex: 1; font-size: 13px; font-weight: 600; }
+.grade-selector { display: flex; gap: 4px; flex-wrap: wrap; }
+.grade-btn {
+  padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700;
+  border: 1px solid var(--border); background: none; color: var(--text2);
+  cursor: pointer; transition: all 0.2s; font-family: var(--font);
+}
+.grade-btn.sel { color: white; border-color: transparent; }
+.grade-btn.sel.g-en { background: var(--green); }
+.grade-btn.sel.g-ne { background: var(--red); }
+.grade-btn.sel.g-m { background: #666; }
+.grade-btn.sel.g-r { background: var(--blue); }
+.grade-btn.sel.g-b { background: var(--secondary); }
+.grade-btn.sel.g-mb { background: var(--purple); }
+.grade-btn.sel.g-ex { background: var(--primary); }
+.grade-btn.sel.g-tea { background: var(--green); }
+.grade-btn.sel.g-tep { background: var(--accent); color: #333; }
+.grade-btn.sel.g-ted { background: var(--red); }
+.numeric-input {
+  width: 52px; padding: 4px 8px;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 6px; color: var(--text); font-size: 14px; font-weight: 700;
+  text-align: center; font-family: var(--font); outline: none;
+}
+.numeric-input:focus { border-color: var(--primary); }
+
+/* ===== CALIFICACIONES ===== */
+.calificaciones-list { display: flex; flex-direction: column; gap: 8px; }
+.cal-section-title {
+  font-size: 13px; font-weight: 900; color: var(--text2);
+  text-transform: uppercase; letter-spacing: 0.5px;
+  padding: 8px 0 4px;
+}
+.cal-student-row {
+  background: var(--card);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+}
+.cal-name { flex: 1; font-weight: 700; font-size: 13px; }
+.cal-period-grade {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.cal-period-label { font-size: 10px; color: var(--text3); }
+.cal-grade-input {
+  width: 48px; padding: 4px;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 6px; color: var(--text); font-size: 14px; font-weight: 900;
+  text-align: center; font-family: var(--font); outline: none;
+}
+.cal-grade-input:focus { border-color: var(--primary); }
+.cal-conceptual-select {
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 6px; color: var(--text); font-size: 11px; font-weight: 700;
+  padding: 4px 6px; font-family: var(--font); outline: none;
+}
+.trayectoria-select {
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 6px; color: var(--text); font-size: 11px; font-weight: 700;
+  padding: 4px 6px; font-family: var(--font); outline: none;
+}
+
+/* ===== STUDENT HERO ===== */
+.student-hero {
+  padding: 24px 20px 16px;
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  background: linear-gradient(180deg, var(--bg3) 0%, var(--bg) 100%);
+}
+.student-hero-avatar {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; font-weight: 900; color: white;
+  flex-shrink: 0; overflow: hidden;
+  border: 3px solid rgba(255,255,255,0.2);
+  cursor: pointer;
+}
+.student-hero-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.student-hero-info { flex: 1; }
+.student-hero-name {
+  font-family: var(--font-display);
+  font-size: 20px; font-weight: 800; color: var(--text);
+}
+.student-hero-course { font-size: 13px; color: var(--text2); }
+.student-hero-edit {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 14px;
+  color: var(--text2); font-size: 13px; font-weight: 700;
+  cursor: pointer; font-family: var(--font);
+}
+
+/* ===== STUDENT DATA ===== */
+.data-section { margin-bottom: 20px; }
+.data-section-title {
+  font-size: 13px; font-weight: 900; color: var(--text2);
+  text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;
+}
+.data-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--card); border-radius: var(--radius-sm);
+  border: 1px solid var(--border); margin-bottom: 8px;
+}
+.data-label { font-size: 14px; color: var(--text2); }
+.data-value { font-weight: 700; }
+.toggle-btn {
+  display: flex; background: var(--bg3); border-radius: 8px; padding: 3px;
+}
+.toggle-option {
+  padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 700;
+  cursor: pointer; transition: all 0.2s; border: none; background: none;
+  color: var(--text2); font-family: var(--font);
+}
+.toggle-option.active { background: var(--primary); color: white; }
+.toggle-option.active.green { background: var(--green); }
+.toggle-option.active.red { background: var(--red); }
+
+.contact-item {
+  background: var(--card); border-radius: var(--radius-sm);
+  padding: 14px 16px; border: 1px solid var(--border); margin-bottom: 8px;
+}
+.contact-type { font-size: 12px; color: var(--text2); margin-bottom: 4px; font-weight: 700; text-transform: uppercase; }
+.contact-name { font-weight: 800; }
+.contact-phone {
+  display: flex; align-items: center; justify-content: space-between; margin-top: 4px;
+}
+.contact-phone-num { font-size: 15px; color: var(--secondary); font-weight: 700; }
+.btn-call {
+  background: rgba(46,196,182,0.2); border: none; border-radius: 8px;
+  padding: 6px 12px; color: var(--secondary); font-weight: 700; font-size: 12px;
+  cursor: pointer; font-family: var(--font);
+}
+
+.obs-textarea {
+  width: 100%; padding: 12px 16px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--text);
+  font-family: var(--font); font-size: 14px; resize: none; outline: none;
+  min-height: 100px;
+}
+.obs-textarea:focus { border-color: var(--primary); }
+
+/* ===== ATTENDANCE HISTORY ===== */
+.month-section { margin-bottom: 20px; }
+.month-title {
+  font-size: 14px; font-weight: 900; color: var(--text);
+  margin-bottom: 10px; padding: 8px 16px;
+  background: var(--card2); border-radius: var(--radius-sm);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.month-pct {
+  font-size: 13px;
+  font-weight: 700;
+}
+.pct-high { color: var(--green); }
+.pct-mid { color: var(--accent); }
+.pct-low { color: var(--red); }
+.days-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+}
+.day-cell {
+  aspect-ratio: 1; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 800;
+}
+.day-p   { background: rgba(6,214,160,0.25);  color: var(--green); }
+.day-a   { background: rgba(239,71,111,0.25); color: var(--red); }
+.day-t   { background: rgba(255,209,102,0.25);color: var(--accent); }
+.day-saf { background: rgba(155,93,229,0.25); color: var(--purple); }
+.day-empty { background: transparent; }
+
+/* ===== AGENDA ===== */
+.agenda-container { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.agenda-item {
+  background: var(--card);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  padding: 14px 16px;
+  border-left: 4px solid var(--primary);
+  display: flex; gap: 12px; align-items: center;
+}
+.agenda-date-block { text-align: center; flex-shrink: 0; }
+.agenda-day { font-size: 24px; font-weight: 900; color: var(--primary); line-height: 1; }
+.agenda-month { font-size: 11px; color: var(--text2); text-transform: uppercase; }
+.agenda-info { flex: 1; }
+.agenda-title { font-weight: 800; font-size: 14px; }
+.agenda-desc { font-size: 12px; color: var(--text2); margin-top: 3px; }
+.agenda-time { font-size: 12px; color: var(--secondary); margin-top: 4px; font-weight: 700; }
+.agenda-empty { text-align: center; padding: 40px 20px; color: var(--text3); }
+
+/* ===== BOTTOM NAV ===== */
+.bottom-nav {
+  height: var(--nav-h);
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-shrink: 0;
+}
+.nav-btn {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 3px;
+  background: none; border: none; cursor: pointer;
+  transition: all 0.2s;
+}
+.nav-btn.active .nav-icon, .nav-btn.active .nav-label { color: var(--primary); }
+.nav-icon { font-size: 22px; }
+.nav-label { font-size: 10px; font-weight: 700; color: var(--text3); font-family: var(--font); }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 1000;
+  display: flex; align-items: flex-end;
+  animation: fadeIn 0.2s ease;
+}
+.modal-overlay.hidden { display: none; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal {
+  background: var(--bg2);
+  border-radius: 24px 24px 0 0;
+  padding: 24px 20px 40px;
+  width: 100%; max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-close {
+  position: absolute; top: 16px; right: 20px;
+  background: var(--card); border: none; color: var(--text2);
+  width: 32px; height: 32px; border-radius: 50%;
+  font-size: 14px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.modal-title {
+  font-family: var(--font-display);
+  font-size: 20px; font-weight: 800;
+  margin-bottom: 20px; padding-right: 40px;
+}
+
+/* ===== FORM ELEMENTS ===== */
+.form-group { margin-bottom: 16px; }
+.form-label {
+  display: block; font-size: 12px; font-weight: 700;
+  color: var(--text2); text-transform: uppercase;
+  letter-spacing: 0.5px; margin-bottom: 6px;
+}
+.form-input {
+  width: 100%; padding: 12px 16px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--text);
+  font-size: 15px; font-family: var(--font); outline: none;
+}
+.form-input:focus { border-color: var(--primary); }
+.form-select {
+  width: 100%; padding: 12px 16px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--text);
+  font-size: 15px; font-family: var(--font); outline: none;
+  -webkit-appearance: none;
+}
+.form-textarea {
+  width: 100%; padding: 12px 16px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--text);
+  font-size: 15px; font-family: var(--font); outline: none;
+  resize: vertical; min-height: 80px;
+}
+.btn-primary {
+  width: 100%; padding: 16px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  border: none; border-radius: var(--radius-sm);
+  color: white; font-size: 16px; font-weight: 800;
+  cursor: pointer; font-family: var(--font);
+  margin-top: 8px;
+}
+.btn-primary:active { opacity: 0.85; }
+.btn-secondary {
+  width: 100%; padding: 14px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--text2);
+  font-size: 15px; font-weight: 700; cursor: pointer;
+  font-family: var(--font); margin-top: 8px;
+}
+.btn-danger {
+  width: 100%; padding: 14px;
+  background: rgba(239,71,111,0.15); border: 1px solid rgba(239,71,111,0.3);
+  border-radius: var(--radius-sm); color: var(--red);
+  font-size: 15px; font-weight: 700; cursor: pointer;
+  font-family: var(--font); margin-top: 8px;
+}
+.photo-picker {
+  display: flex; gap: 10px; margin-bottom: 16px;
+}
+.photo-preview {
+  width: 80px; height: 80px; border-radius: 50%;
+  background: var(--card); border: 2px dashed var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 30px; overflow: hidden; flex-shrink: 0;
+}
+.photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+.photo-btns { display: flex; flex-direction: column; gap: 8px; justify-content: center; }
+.btn-photo {
+  padding: 8px 16px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--card);
+  color: var(--text2); font-size: 13px; font-weight: 700;
+  cursor: pointer; font-family: var(--font);
+}
+
+/* ===== EVAL TYPE SELECTOR ===== */
+.eval-type-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px;
+}
+.eval-type-btn {
+  padding: 12px 8px; border-radius: var(--radius-sm);
+  border: 2px solid var(--border); background: var(--card);
+  color: var(--text2); font-size: 12px; font-weight: 800;
+  cursor: pointer; text-align: center; font-family: var(--font);
+  transition: all 0.2s;
+}
+.eval-type-btn.selected {
+  border-color: var(--primary); color: var(--primary);
+  background: rgba(255,107,53,0.1);
+}
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed; bottom: calc(var(--nav-h) + 20px); left: 50%;
+  transform: translateX(-50%);
+  background: var(--card2); color: var(--text);
+  padding: 12px 24px; border-radius: 24px;
+  font-size: 14px; font-weight: 700; z-index: 9999;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  animation: toastIn 0.3s ease;
+  white-space: nowrap;
+}
+@keyframes toastIn { from { opacity: 0; transform: translateX(-50%) translateY(10px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+
+/* ===== REPORTES ===== */
+.reportes-content { padding: 16px; }
+.report-card {
+  background: var(--card); border-radius: var(--radius);
+  border: 1px solid var(--border); padding: 20px;
+  margin-bottom: 12px; cursor: pointer;
+  display: flex; align-items: center; gap: 14px;
+  transition: all 0.2s;
+}
+.report-card:active { background: var(--card2); }
+.report-icon { font-size: 32px; }
+.report-info { flex: 1; }
+.report-title { font-weight: 800; font-size: 15px; }
+.report-sub { font-size: 12px; color: var(--text2); margin-top: 3px; }
+
+/* ===== CONFIG ===== */
+.config-content { padding: 16px; }
+.config-section { margin-bottom: 20px; }
+.config-section-title {
+  font-size: 13px; font-weight: 900; color: var(--text2);
+  text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;
+}
+.config-item {
+  background: var(--card); border-radius: var(--radius-sm);
+  border: 1px solid var(--border); padding: 14px 16px;
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 8px; cursor: pointer;
+}
+.config-icon { font-size: 20px; }
+.config-label { flex: 1; font-weight: 700; font-size: 14px; }
+.config-arrow { color: var(--text3); }
+
+/* ===== AGENDA GLOBAL ===== */
+.agenda-global { padding: 16px; }
+.agenda-month-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.agenda-month-title {
+  font-family: var(--font-display);
+  font-size: 20px; font-weight: 800;
+}
+.agenda-nav-btn {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 14px; color: var(--text);
+  font-size: 18px; cursor: pointer;
+}
+.mini-calendar {
+  background: var(--card); border-radius: var(--radius);
+  padding: 16px; margin-bottom: 16px;
+  border: 1px solid var(--border);
+}
+.cal-weekdays {
+  display: grid; grid-template-columns: repeat(7, 1fr);
+  gap: 2px; margin-bottom: 6px;
+}
+.cal-weekday { text-align: center; font-size: 11px; color: var(--text3); font-weight: 700; padding: 4px; }
+.cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-day {
+  aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+  border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer;
+  transition: all 0.15s;
+}
+.cal-day:active { transform: scale(0.9); }
+.cal-day.empty { pointer-events: none; }
+.cal-day.today { background: var(--primary); color: white; }
+.cal-day.has-event { position: relative; }
+.cal-day.has-event::after {
+  content: ''; position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%);
+  width: 4px; height: 4px; border-radius: 50%; background: var(--accent);
+}
+.cal-day.selected { background: var(--card2); border: 2px solid var(--primary); }
+
+.day-events-title {
+  font-size: 14px; font-weight: 800; color: var(--text2); margin-bottom: 10px;
+}
+
+/* ===== IMPORT STUDENTS ===== */
+.btn-import { border-color: rgba(46,196,182,0.4); color: var(--secondary); margin-top: 6px; }
+.btn-import:active { border-color: var(--secondary); background: rgba(46,196,182,0.1); }
+
+.import-tabs {
+  display: flex; gap: 6px; margin-bottom: 16px;
+  background: var(--bg3); border-radius: var(--radius-sm); padding: 4px;
+}
+.import-tab {
+  flex: 1; padding: 10px; border-radius: 8px;
+  border: none; background: none; color: var(--text2);
+  font-weight: 700; font-size: 13px; cursor: pointer;
+  font-family: var(--font); transition: all 0.2s;
+}
+.import-tab.active { background: var(--card2); color: var(--text); }
+.import-tab-content { display: none; }
+.import-tab-content.active { display: block; }
+
+.import-drop-zone {
+  border: 2px dashed var(--border); border-radius: var(--radius);
+  padding: 32px 20px; text-align: center; cursor: pointer;
+  transition: all 0.2s; margin-bottom: 8px;
+}
+.import-drop-zone:active { border-color: var(--secondary); background: rgba(46,196,182,0.05); }
+.import-drop-icon { font-size: 40px; margin-bottom: 8px; }
+.import-drop-text { font-weight: 800; font-size: 15px; color: var(--text); }
+.import-drop-sub { font-size: 12px; color: var(--text3); margin-top: 4px; }
+
+.import-hint { font-size: 13px; color: var(--text2); margin-bottom: 10px; line-height: 1.5; }
+
+.import-preview-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px;
+}
+.import-preview-header span { font-weight: 800; font-size: 15px; }
+
+.import-col-info { font-size: 12px; color: var(--text2); margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.col-chip {
+  background: rgba(46,196,182,0.15); color: var(--secondary);
+  border-radius: 20px; padding: 2px 10px; font-size: 11px; font-weight: 700;
+}
+
+.import-preview-list {
+  max-height: 280px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 6px;
+  margin-bottom: 14px;
+}
+.import-row {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--card); border-radius: 8px; padding: 8px 10px;
+  border: 1px solid var(--border); transition: opacity 0.2s;
+}
+.import-row-unsel { opacity: 0.4; }
+.import-check { width: 18px; height: 18px; accent-color: var(--secondary); flex-shrink: 0; cursor: pointer; }
+.import-row-fields { display: flex; gap: 6px; flex: 1; flex-wrap: wrap; }
+.import-field {
+  flex: 1; min-width: 80px; padding: 5px 8px;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 6px; color: var(--text); font-size: 12px;
+  font-family: var(--font); outline: none;
+}
+.import-field:focus { border-color: var(--secondary); }
+.import-field-dni { max-width: 90px; flex: 0 1 90px; color: var(--text2); }
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+/* ===== UTILS ===== */
+.mt-8 { margin-top: 8px; }
+.mt-16 { margin-top: 16px; }
+.text-center { text-align: center; }
+.empty-state { text-align: center; padding: 40px 20px; color: var(--text3); font-size: 14px; }
+.empty-state-icon { font-size: 48px; margin-bottom: 12px; }
+.divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+/* ===== LIGHT THEME ===== */
+[data-theme="light"] {
+  --bg: #f0f2f8;
+  --bg2: #ffffff;
+  --bg3: #e8eaf2;
+  --card: #ffffff;
+  --card2: #f5f6fc;
+  --border: rgba(0,0,0,0.1);
+  --text: #1a1a2e;
+  --text2: #4a4a6a;
+  --text3: #9090b0;
+  --shadow: 0 8px 32px rgba(0,0,0,0.12);
+}
+[data-theme="light"] .splash { background: linear-gradient(135deg,#e8eaf2,#ffffff); }
+[data-theme="light"] .nav-label { color: var(--text3); }
+[data-theme="light"] .att-btn { background: #f8f9ff; }
+[data-theme="light"] .form-input,
+[data-theme="light"] .form-select,
+[data-theme="light"] .form-textarea,
+[data-theme="light"] .obs-textarea { background: #f5f6fc; }
+[data-theme="light"] .numeric-input { background: #f5f6fc; }
+[data-theme="light"] .cal-grade-input { background: #f5f6fc; }
+[data-theme="light"] .cal-conceptual-select,
+[data-theme="light"] .trayectoria-select { background: #f5f6fc; }
+[data-theme="light"] .import-field { background: #f5f6fc; }
+[data-theme="light"] .guide-code { background: #1a1a2e; color: #f0f0f8; }
+
+/* ===== CHARTS ===== */
+.chart-section-title {
+  font-size: 13px; font-weight: 900; color: var(--text2);
+  text-transform: uppercase; letter-spacing: 0.5px;
+  margin: 14px 0 10px;
+}
+.chart-legend {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 12px; color: var(--text2);
+  margin-top: 12px; flex-wrap: wrap;
+}
+.legend-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  display: inline-block; flex-shrink: 0;
+}
+.month-bars {
+  display: flex; gap: 8px; align-items: flex-end;
+  height: 90px; margin-top: 4px;
+  overflow-x: auto;
+}
+.month-bar-col {
+  display: flex; flex-direction: column; align-items: center;
+  flex-shrink: 0; width: 36px;
+}
+.month-bar-wrap {
+  width: 24px; height: 60px;
+  background: var(--bg3); border-radius: 4px;
+  display: flex; align-items: flex-end; overflow: hidden;
+}
+.month-bar-fill {
+  width: 100%; border-radius: 4px 4px 0 0; transition: height 0.4s ease;
+}
+.month-bar-pct { font-size: 10px; font-weight: 800; margin-top: 3px; }
+.month-bar-label { font-size: 10px; color: var(--text3); }
+
+/* ===== INFORME PERÍODO ===== */
+.informe-header {
+  display: flex; padding: 8px 12px;
+  background: var(--card2); border-radius: var(--radius-sm);
+  margin-bottom: 6px;
+}
+.informe-col-label {
+  font-size: 11px; font-weight: 900; color: var(--text3);
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.informe-col-label:first-child { flex: 1; }
+.informe-col-label:not(:first-child) { width: 52px; text-align: center; }
+.informe-row {
+  display: flex; align-items: center; padding: 10px 12px;
+  background: var(--card); border-radius: var(--radius-sm);
+  border: 1px solid var(--border); margin-bottom: 6px;
+}
+.informe-name { flex: 1; font-weight: 700; font-size: 13px; }
+.informe-grade, .informe-pct {
+  width: 52px; text-align: center;
+  font-weight: 900; font-size: 14px;
+}
+
+/* ===== DRIVE GUIDE ===== */
+.guide-steps { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+.guide-step {
+  display: flex; gap: 12px; align-items: flex-start;
+  background: var(--card); border-radius: var(--radius-sm);
+  padding: 14px; border: 1px solid var(--border);
+}
+.guide-step-num {
+  width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: white; font-weight: 900; font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+}
+.guide-step-title { font-weight: 800; font-size: 14px; margin-bottom: 4px; }
+.guide-step-desc { font-size: 13px; color: var(--text2); line-height: 1.5; }
+.guide-code {
+  background: var(--bg); border-radius: 8px;
+  padding: 10px 12px; margin-top: 8px;
+  font-family: monospace; font-size: 11px;
+  color: var(--secondary); line-height: 1.6;
+  white-space: pre; overflow-x: auto;
+}
+
+/* ===== AVATAR EN ASISTENCIA Y EQUIPOS ===== */
+.att-student-row { display: flex; align-items: center; gap: 8px; width: 100%; margin-bottom: 6px; }
+.att-avatar {
+  border-radius: 50%; overflow: hidden; flex-shrink: 0;
+  border: 2px solid var(--border);
+}
+.att-avatar-initials {
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; color: white;
+}
+.attendance-item { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.eval-grade-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash" class="splash">
+  <div class="splash-logo">
+    <div class="splash-icon">🏃</div>
+    <h1 class="splash-title">ProfeApp</h1>
+    <p class="splash-sub">Gestión Educativa · Prov. Buenos Aires</p>
+  </div>
+  <div class="splash-loader"><span></span><span></span><span></span></div>
+</div>
+
+<!-- APP PRINCIPAL -->
+<div id="app" class="app hidden">
+
+  <!-- HEADER -->
+  <header class="header">
+    <button class="btn-back hidden" id="btnBack" onclick="goBack()">‹</button>
+    <div class="header-center">
+      <span class="header-icon">🏃</span>
+      <h1 class="header-title" id="headerTitle">ProfeApp</h1>
+    </div>
+    <button class="btn-menu" id="btnSync" onclick="syncDrive()" title="Sincronizar con Drive">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+    </button>
+  </header>
+
+  <!-- SCREENS -->
+  <main class="main">
+
+    <!-- SCREEN: HOME -->
+    <div id="screen-home" class="screen active">
+      <div class="home-greeting">
+        <p class="greeting-sub">Buenos días, Profe 👋</p>
+        <p class="greeting-date" id="greetingDate"></p>
+      </div>
+
+      <div class="quick-stats" id="quickStats"></div>
+
+      <h2 class="section-title">Mis Colegios</h2>
+      <div class="schools-grid" id="schoolsGrid"></div>
+      <button class="fab" onclick="showAddSchool()">+</button>
+    </div>
+
+    <!-- SCREEN: SCHOOL -->
+    <div id="screen-school" class="screen">
+      <div class="school-hero" id="schoolHero"></div>
+      <div class="tabs-container">
+        <div class="tabs">
+          <button class="tab active" onclick="switchTab('cursos')">Cursos</button>
+          <button class="tab" onclick="switchTab('agenda')">Agenda</button>
+        </div>
+        <div class="tab-content active" id="tab-cursos">
+          <div class="courses-list" id="coursesList"></div>
+          <button class="btn-add-course" onclick="showAddCourse()">+ Agregar curso</button>
+        </div>
+        <div class="tab-content" id="tab-agenda">
+          <div class="agenda-container" id="agendaContainer"></div>
+          <button class="btn-add-course" onclick="showAddAgendaItem()">+ Agregar evento</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN: COURSE -->
+    <div id="screen-course" class="screen">
+      <div class="course-hero" id="courseHero"></div>
+      <div class="tabs-container">
+        <div class="tabs tabs-4">
+          <button class="tab active" onclick="switchCourseTab('alumnos')">👥 Alumnos</button>
+          <button class="tab" onclick="switchCourseTab('asistencia')">📋 Asistencia</button>
+          <button class="tab" onclick="switchCourseTab('evaluaciones')">📝 Evaluaciones</button>
+          <button class="tab" onclick="switchCourseTab('calificaciones')">⭐ Calificaciones</button>
+        </div>
+        <div class="tab-content active" id="ctab-alumnos">
+          <div class="students-search">
+            <input type="text" placeholder="🔍 Buscar alumno..." id="searchStudent" oninput="filterStudents()">
+          </div>
+          <div class="students-list" id="studentsList"></div>
+          <button class="btn-add-course" onclick="showAddStudent()">+ Agregar alumno</button>
+          <button class="btn-add-course btn-import" onclick="showImportStudents()">📥 Importar lista completa</button>
+        </div>
+        <div class="tab-content" id="ctab-asistencia">
+          <div class="attendance-header">
+            <input type="date" id="attendanceDate" onchange="loadAttendance()">
+            <button class="btn-parte" onclick="generateParte()">📤 Parte</button>
+            <button class="btn-equipos" onclick="showTeamBuilder()">⚽ Equipos</button>
+          </div>
+          <div id="attendanceList" class="attendance-list"></div>
+        </div>
+        <div class="tab-content" id="ctab-evaluaciones">
+          <div id="evalsList" class="evals-list"></div>
+          <button class="btn-add-course" onclick="showAddEval()">+ Nueva evaluación</button>
+        </div>
+        <div class="tab-content" id="ctab-calificaciones">
+          <div id="calificacionesList" class="calificaciones-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN: STUDENT -->
+    <div id="screen-student" class="screen">
+      <div class="student-hero" id="studentHero"></div>
+      <div class="tabs-container">
+        <div class="tabs tabs-3">
+          <button class="tab active" onclick="switchStudentTab('datos')">📄 Datos</button>
+          <button class="tab" onclick="switchStudentTab('asistencia')">📋 Historial</button>
+          <button class="tab" onclick="switchStudentTab('notas')">📝 Notas</button>
+        </div>
+        <div class="tab-content active" id="stab-datos">
+          <div id="studentDataForm"></div>
+        </div>
+        <div class="tab-content" id="stab-asistencia">
+          <div id="studentAttendanceHistory"></div>
+        </div>
+        <div class="tab-content" id="stab-notas">
+          <div id="studentNotes"></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="navigateTo('home')">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Inicio</span>
+    </button>
+    <button class="nav-btn" onclick="navigateTo('agenda-global')">
+      <span class="nav-icon">📅</span>
+      <span class="nav-label">Agenda</span>
+    </button>
+    <button class="nav-btn" onclick="navigateTo('reportes')">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label">Reportes</span>
+    </button>
+    <button class="nav-btn" onclick="navigateTo('config')">
+      <span class="nav-icon">⚙️</span>
+      <span class="nav-label">Config</span>
+    </button>
+  </nav>
+
+</div>
+
+<!-- MODALS -->
+<div id="modalOverlay" class="modal-overlay hidden" onclick="closeModal(event)">
+  <div class="modal" id="modalContent" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast hidden"></div>
+
+<script>// ============================================
+//  PROFEAPP — Lógica principal v2.0
+//  Prof. Ed. Física · Prov. Buenos Aires
+// ============================================
+
+let state = {
+  schools: [],
+  currentSchoolId: null,
+  currentCourseId: null,
+  currentStudentId: null,
+  currentScreen: 'home',
+  screenHistory: [],
+  attendance: {},
+  evaluations: {},
+  grades: {},
+  periodGrades: {},
+  agendaGlobal: [],
+  selectedAgendaDate: null,
+  theme: 'dark',
+};
+
+const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const MONTHS_SHORT = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const DAYS_SHORT = ['Do','Lu','Ma','Mi','Ju','Vi','Sa'];
+const SCHOOL_EMOJIS = ['🏫','🎓','⚽','🏃'];
+const SCHOOL_COLORS = ['c0','c1','c2','c3'];
+
+window.addEventListener('DOMContentLoaded', () => {
+  loadFromStorage();
+  applyTheme(state.theme || 'dark');
+  requestNotificationPermission();
+  setTimeout(() => {
+    document.getElementById('splash').classList.add('fade-out');
+    setTimeout(() => {
+      document.getElementById('splash').remove();
+      document.getElementById('app').classList.remove('hidden');
+      renderHome();
+      updateGreeting();
+      setDefaultAttendanceDate();
+      checkUpcomingReminders();
+    }, 500);
+  }, 1800);
+});
+
+function loadFromStorage() {
+  try {
+    const saved = localStorage.getItem('profeapp_v1');
+    if (saved) Object.assign(state, JSON.parse(saved));
+  } catch(e) {}
+}
+
+function saveToStorage() {
+  try { localStorage.setItem('profeapp_v1', JSON.stringify(state)); }
+  catch(e) { showToast('⚠️ Error guardando datos'); }
+}
+
+function generateId() {
+  return Date.now().toString(36) + Math.random().toString(36).substr(2);
+}
+
+// THEME
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  state.theme = theme;
+}
+
+function toggleTheme() {
+  const t = state.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(t); saveToStorage();
+  showToast(t === 'dark' ? '🌙 Modo oscuro' : '☀️ Modo claro');
+  closeModal();
+}
+
+// NOTIFICATIONS
+function requestNotificationPermission() {
+  if ('Notification' in window && Notification.permission === 'default')
+    Notification.requestPermission();
+}
+
+function checkUpcomingReminders() {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const today = new Date().toISOString().split('T')[0];
+  (state.agendaGlobal || []).forEach(ev => {
+    if (!ev.reminder || ev.reminder === 'none') return;
+    let nd = ev.date;
+    if (ev.reminder === '1day') nd = new Date(Date.now()+86400000).toISOString().split('T')[0];
+    if (ev.reminder === '2days') nd = new Date(Date.now()+2*86400000).toISOString().split('T')[0];
+    if (nd === today) new Notification('📅 ProfeApp', { body: ev.title });
+  });
+}
+
+// GREETING
+function updateGreeting() {
+  const now = new Date();
+  const s = now.toLocaleDateString('es-AR', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+  const el = document.getElementById('greetingDate');
+  if (el) el.textContent = s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+function setDefaultAttendanceDate() {
+  const el = document.getElementById('attendanceDate');
+  if (el) el.value = new Date().toISOString().split('T')[0];
+}
+
+// NAVIGATION
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-'+id)?.classList.add('active');
+  state.currentScreen = id;
+  document.getElementById('btnBack')?.classList.toggle('hidden', id === 'home');
+}
+
+function goBack() {
+  const prev = state.screenHistory.pop();
+  if (!prev || prev === 'home') {
+    showScreen('home'); setHeaderTitle('ProfeApp'); renderHome();
+  } else if (prev === 'school') {
+    state.currentCourseId = null; showScreen('school'); renderSchoolScreen();
+  } else if (prev === 'course') {
+    state.currentStudentId = null; showScreen('course');
+    const sc = state.schools.find(s => s.id === state.currentSchoolId);
+    const co = sc?.courses?.find(c => c.id === state.currentCourseId);
+    if (co) renderCourseScreen(co);
+  } else { showScreen(prev); }
+}
+
+function setHeaderTitle(t) {
+  const el = document.getElementById('headerTitle');
+  if (el) el.textContent = t;
+}
+
+function navigateTo(dest) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (event?.currentTarget) event.currentTarget.classList.add('active');
+  if (dest === 'home') {
+    state.screenHistory = []; state.currentSchoolId = null; state.currentCourseId = null;
+    showScreen('home'); setHeaderTitle('ProfeApp');
+    document.getElementById('btnBack')?.classList.add('hidden'); renderHome();
+  } else if (dest === 'agenda-global') { showAgendaGlobal(); }
+  else if (dest === 'reportes') { showReportes(); }
+  else if (dest === 'config') { showConfig(); }
+}
+
+// HOME
+function renderHome() {
+  const grid = document.getElementById('schoolsGrid');
+  const stats = document.getElementById('quickStats');
+  if (!grid || !stats) return;
+  const tS = state.schools.length;
+  const tC = state.schools.reduce((a,s) => a+(s.courses?.length||0), 0);
+  const tAl = state.schools.reduce((a,s) => a+(s.courses?.reduce((b,c) => b+(c.students?.length||0),0)||0), 0);
+  stats.innerHTML = `
+    <div class="stat-card"><div class="stat-number">${tS}</div><div class="stat-label">Colegios</div></div>
+    <div class="stat-card"><div class="stat-number">${tC}</div><div class="stat-label">Cursos</div></div>
+    <div class="stat-card" style="--c:var(--secondary)"><div class="stat-number" style="color:var(--secondary)">${tAl}</div><div class="stat-label">Alumnos</div></div>
+    <div class="stat-card"><div class="stat-number" style="color:var(--accent)">${getTodayAbsents()}</div><div class="stat-label">Ausentes hoy</div></div>
+  `;
+  if (!state.schools.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-state-icon">🏫</div><p>Tocá <strong>+</strong> para agregar tu primer colegio</p></div>`;
+    return;
+  }
+  grid.innerHTML = state.schools.map((s,i) => `
+    <div class="school-card ${SCHOOL_COLORS[i%4]}" onclick="openSchool('${s.id}')">
+      <div>
+        <div class="school-emoji">${SCHOOL_EMOJIS[i%4]}</div>
+        <div class="school-name">${s.name}</div>
+        <div class="school-meta">${s.address||''}</div>
+      </div>
+      <span class="school-badge">${s.courses?.length||0} cursos</span>
+    </div>`).join('');
+}
+
+function getTodayAbsents() {
+  const today = new Date().toISOString().split('T')[0];
+  let n = 0;
+  for (const k in state.attendance) {
+    if (k.includes('_'+today)) {
+      for (const sid in state.attendance[k]) {
+        const a = state.attendance[k][sid];
+        if (a==='A'||a?.h1==='A'||a?.h2==='A') n++;
+      }
+    }
+  }
+  return n;
+}
+
+// SCHOOL
+function showAddSchool() {
+  showModal(`
+    <div class="modal-title">🏫 Nuevo colegio</div>
+    <div class="form-group"><label class="form-label">Nombre *</label>
+      <input class="form-input" id="newSchoolName" placeholder="Ej: Escuela N° 12"></div>
+    <div class="form-group"><label class="form-label">Dirección (opcional)</label>
+      <input class="form-input" id="newSchoolAddress" placeholder="Ej: Calle 42 N° 1234"></div>
+    <div class="form-group"><label class="form-label">Nivel educativo</label>
+      <select class="form-select" id="newSchoolTurno">
+        <option value="">Sin especificar</option>
+        <option value="Primaria">Primaria</option>
+        <option value="Secundaria">Secundaria</option>
+        <option value="Superior / Terciario">Superior / Terciario</option>
+        <option value="Primaria y Secundaria">Primaria y Secundaria</option>
+      </select></div>
+    <button class="btn-primary" onclick="addSchool()">✅ Agregar colegio</button>
+  `);
+  setTimeout(() => document.getElementById('newSchoolName')?.focus(), 100);
+}
+
+function addSchool() {
+  const name = document.getElementById('newSchoolName')?.value.trim();
+  if (!name) { showToast('⚠️ Escribí el nombre'); return; }
+  state.schools.push({
+    id: generateId(), name,
+    address: document.getElementById('newSchoolAddress')?.value.trim()||'',
+    nivel: document.getElementById('newSchoolTurno')?.value||'',
+    courses: []
+  });
+  saveToStorage(); closeModal(); renderHome(); showToast('✅ Colegio agregado');
+}
+
+function showEditSchool(id) {
+  const school = state.schools.find(s => s.id === id);
+  if (!school) return;
+  const nivel = school.nivel || school.turno || '';
+  showModal(`
+    <div class="modal-title">✏️ Editar colegio</div>
+    <div class="form-group"><label class="form-label">Nombre *</label>
+      <input class="form-input" id="editSchoolName" value="${school.name}"></div>
+    <div class="form-group"><label class="form-label">Dirección</label>
+      <input class="form-input" id="editSchoolAddress" value="${school.address||''}"></div>
+    <div class="form-group"><label class="form-label">Nivel educativo</label>
+      <select class="form-select" id="editSchoolNivel">
+        <option value="" ${!nivel?'selected':''}>Sin especificar</option>
+        <option value="Primaria" ${nivel==='Primaria'?'selected':''}>Primaria</option>
+        <option value="Secundaria" ${nivel==='Secundaria'?'selected':''}>Secundaria</option>
+        <option value="Superior / Terciario" ${nivel==='Superior / Terciario'?'selected':''}>Superior / Terciario</option>
+        <option value="Primaria y Secundaria" ${nivel==='Primaria y Secundaria'?'selected':''}>Primaria y Secundaria</option>
+      </select></div>
+    <button class="btn-primary" onclick="saveEditSchool('${id}')">💾 Guardar cambios</button>
+    <button class="btn-danger" style="margin-top:8px" onclick="confirmDeleteSchool('${id}')">🗑️ Eliminar colegio</button>
+  `);
+}
+
+function saveEditSchool(id) {
+  const school = state.schools.find(s => s.id === id);
+  if (!school) return;
+  const name = document.getElementById('editSchoolName')?.value.trim();
+  if (!name) { showToast('⚠️ Escribí el nombre'); return; }
+  school.name = name;
+  school.address = document.getElementById('editSchoolAddress')?.value.trim()||'';
+  school.nivel = document.getElementById('editSchoolNivel')?.value||'';
+  saveToStorage(); closeModal(); renderSchoolScreen(); renderHome(); showToast('✅ Colegio actualizado');
+}
+
+function confirmDeleteSchool(id) {
+  const school = state.schools.find(s => s.id === id);
+  showModal(`
+    <div class="modal-title" style="color:var(--red)">⚠️ Eliminar colegio</div>
+    <p style="color:var(--text2);margin-bottom:20px">Se eliminarán <strong>todos los cursos y alumnos</strong> de "${school?.name}". Esta acción no se puede deshacer.</p>
+    <button class="btn-danger" onclick="deleteSchool('${id}')">🗑️ Sí, eliminar todo</button>
+    <button class="btn-secondary" style="margin-top:8px" onclick="closeModal()">Cancelar</button>
+  `);
+}
+
+function deleteSchool(id) {
+  state.schools = state.schools.filter(s => s.id !== id);
+  saveToStorage(); closeModal();
+  state.currentSchoolId = null;
+  showScreen('home'); setHeaderTitle('ProfeApp');
+  document.getElementById('btnBack')?.classList.add('hidden');
+  renderHome(); showToast('🗑️ Colegio eliminado');
+}
+
+function openSchool(id) {
+  state.currentSchoolId = id;
+  state.screenHistory.push('home');
+  renderSchoolScreen(); showScreen('school');
+}
+
+function renderSchoolScreen() {
+  const school = state.schools.find(s => s.id === state.currentSchoolId);
+  if (!school) return;
+  setHeaderTitle(school.name);
+  const i = state.schools.indexOf(school);
+  const nivelLabel = school.nivel || school.turno || '';
+  document.getElementById('schoolHero').innerHTML = `
+    <div class="school-hero-emoji">${SCHOOL_EMOJIS[i%4]}</div>
+    <div class="school-hero-name">${school.name}</div>
+    <div class="school-hero-meta">${school.address||'Sin dirección'}${nivelLabel?' · '+nivelLabel:''}</div>
+    <button class="btn-edit-hero" onclick="showEditSchool('${school.id}')">✏️ Editar colegio</button>
+  `;
+  renderCoursesList(school);
+  renderSchoolAgenda(school);
+  switchTab('cursos');
+}
+
+function renderCoursesList(school) {
+  const list = document.getElementById('coursesList');
+  if (!list) return;
+  if (!school.courses?.length) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📚</div><p>Sin cursos aún</p></div>`;
+    return;
+  }
+  list.innerHTML = school.courses.map(c => {
+    const li = getLevelInfo(c.level, c.grade);
+    return `<div class="course-item" onclick="openCourse('${c.id}')">
+      <div class="course-badge ${li.badgeClass}">${li.short}</div>
+      <div class="course-info"><div class="course-name">${c.name}</div>
+        <div class="course-sub">${li.label} · ${c.students?.length||0} alumnos</div></div>
+      <div class="course-arrow">›</div></div>`;
+  }).join('');
+}
+
+function getLevelInfo(level, grade) {
+  if (level === 'primaria') {
+    const g = parseInt(grade);
+    return { short:`${grade}°P`, label:`Primaria ${grade}° — ${g<=3?'1er ciclo':'2do ciclo'}`, badgeClass:'badge-primary', cycle:g<=3?1:2 };
+  } else if (level === 'secundaria') {
+    return { short:`${grade}°S`, label:`Secundaria ${grade}°`, badgeClass:'badge-secondary', cycle:0 };
+  }
+  return { short:'SUP', label:'Superior / Terciario', badgeClass:'badge-superior', cycle:0 };
+}
+
+// COURSE
+function showAddCourse() {
+  showModal(`
+    <div class="modal-title">📚 Nuevo curso</div>
+    <div class="form-group"><label class="form-label">Nombre *</label>
+      <input class="form-input" id="newCourseName" placeholder="Ej: 3° A — Primaria"></div>
+    <div class="form-group"><label class="form-label">Nivel</label>
+      <select class="form-select" id="newCourseLevel" onchange="updateGradeOptions()">
+        <option value="primaria">Primaria</option>
+        <option value="secundaria">Secundaria</option>
+        <option value="superior">Superior / Terciario</option>
+      </select></div>
+    <div class="form-group" id="gradeGroup"><label class="form-label">Año / Grado</label>
+      <select class="form-select" id="newCourseGrade">
+        ${[1,2,3,4,5,6].map(n=>`<option value="${n}">${n}°</option>`).join('')}
+      </select></div>
+    <div class="form-group"><label class="form-label">División</label>
+      <input class="form-input" id="newCourseDivision" placeholder="Ej: A, B, Única"></div>
+    <button class="btn-primary" onclick="addCourse()">✅ Agregar curso</button>
+  `);
+  setTimeout(() => document.getElementById('newCourseName')?.focus(), 100);
+}
+
+function updateGradeOptions() {
+  const level = document.getElementById('newCourseLevel')?.value;
+  const gg = document.getElementById('gradeGroup');
+  if (gg) gg.style.display = level === 'superior' ? 'none' : '';
+}
+
+function addCourse() {
+  const name = document.getElementById('newCourseName')?.value.trim();
+  if (!name) { showToast('⚠️ Escribí el nombre'); return; }
+  const level = document.getElementById('newCourseLevel')?.value || 'primaria';
+  const grade = level === 'superior' ? '1' : (document.getElementById('newCourseGrade')?.value || '1');
+  const division = document.getElementById('newCourseDivision')?.value.trim() || '';
+  const school = state.schools.find(s => s.id === state.currentSchoolId);
+  if (!school) return;
+  school.courses.push({ id: generateId(), name, level, grade, division, students: [] });
+  saveToStorage(); closeModal(); renderSchoolScreen(); showToast('✅ Curso agregado');
+}
+
+function openCourse(id) {
+  const school = state.schools.find(s => s.id === state.currentSchoolId);
+  const course = school?.courses?.find(c => c.id === id);
+  if (!course) return;
+  state.currentCourseId = id;
+  state.screenHistory.push('school');
+  renderCourseScreen(course); showScreen('course');
+}
+
+function renderCourseScreen(course) {
+  const li = getLevelInfo(course.level, course.grade);
+  setHeaderTitle(course.name);
+  const lc = { primaria:'var(--primary)', secundaria:'var(--secondary)', superior:'var(--purple)' };
+  const c = lc[course.level] || 'var(--primary)';
+  document.getElementById('courseHero').innerHTML = `
+    <div class="course-hero-title">${course.name}</div>
+    <div class="course-hero-meta">${li.label}</div>
+    <span class="level-chip" style="background:${c}22;color:${c}">${course.level.charAt(0).toUpperCase()+course.level.slice(1)} · ${course.division||''}</span>
+    <button class="btn-edit-hero" onclick="showEditCourse('${course.id}')">✏️ Editar curso</button>
+  `;
+  renderStudentsList(course);
+  renderAttendance(course);
+  renderEvaluations(course);
+  renderCalificaciones(course);
+  switchCourseTab('alumnos');
+}
+
+function showEditCourse(id) {
+  const school = state.schools.find(s => s.id === state.currentSchoolId);
+  const course = school?.courses?.find(c => c.id === id);
+  if (!course) return;
+  showModal(`
+    <div class="modal-title">✏️ Editar curso</div>
+    <div class="form-group"><label class="form-label">Nombre *</label>
+      <input class="form-input" id="editCourseName" value="${course.name}"></div>
+    <div class="form-group"><label class="form-label">Nivel</label>
+      <select class="form-select" id="editCourseLevel" onchange="updateEditGradeOptions()">
+        <option value="primaria" ${course.level==='primaria'?'selected':''}>Primaria</option>
+        <option value="secundaria" ${course.level==='secundaria'?'selected':''}>Secundaria</option>
+        <option value="superior" ${course.level==='superior'?'selected':''}>Superior / Terciario</option>
+      </select></div>
+    <div class="form-group" id="editGradeGroup" style="${course.level==='superior'?'display:none':''}">
+      <label class="form-label">Año / Grado</label>
+      <select class="form-select" id="editCourseGrade">
+        ${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${course.grade==n?'selected':''}>${n}°</option>`).join('')}
+      </select></div>
+    <div class="form-group"><label class="form-label">División</label>
+      <input class="form-input" id="editCourseDivision" value="${course.division||''}"></div>
+    <button class="btn-primary" onclick="saveEditCourse('${id}')">💾 Guardar cambios</button>
+    <button class="btn-danger" style="margin-top:8px" onclick="confirmDeleteCourse('${id}')">🗑️ Eliminar curso</button>
+  `);
+}
+
+function updateEditGradeOptions() {
+  const level = document.getElementById('editCourseLevel')?.value;
+  document.getElementById('editGradeGroup').style.display = level === 'superior' ? 'none' : '';
+}
+
+function saveEditCourse(id) {
+  const school = state.schools.find(s => s.id === state.currentSchoolId);
+  const course = school?.courses?.find(c => c.id === id);
+  if (!course) return;
+  const name = document.getElementById('editCourseName')?.value.trim();
+  if (!name) { showToast('⚠️ Escribí el nombre'); return; }
+  course.name = name;
+  course.level = document.getElementById('editCourseLevel')?.value || 'primaria';
+  course.grade = course.level === 'superior' ? '1' : (document.getElementById('editCourseGrade')?.value || '1');
+  course.division = document.getElementById('editCourseDivision')?.value.trim() || '';
+  saveToStorage(); closeModal(); renderCourseScreen(course); showToast('✅ Curso actualizado');
+}
+
+function confirmDeleteCourse(id) {
+  const school = state.schools.find(s => s.id === state.currentSchoolId);
+  const course = school?.courses?.find(c => c.id === id);
+  showModal(`
+    <div class="modal-title" style="color:var(--red)">⚠️ Eliminar curso</div>
+    <p style="color:var(--text2);margin-bottom:20px">Se eliminarán todos los alumnos de "${course?.name}". Esta acción no se puede deshacer.</p>
+    <button class="btn-danger" onclick="deleteCourse('${id}')">🗑️ Sí, eliminar</button>
+    <button class="btn-secondary" style="margin-top:8px" onclick="closeModal()">Cancelar</button>
+  `);
+}
+
+function deleteCourse(id) {
+  const school = state.schools.find(s => s.id === state.currentSchoolId);
+  if (!school) return;
+  school.courses = school.courses.filter(c => c.id !== id);
+  saveToStorage(); closeModal(); state.currentCourseId = null;
+  showScreen('school'); renderSchoolScreen(); showToast('🗑️ Curso eliminado');
+}
+
+// STUDENTS
+function renderStudentsList(course) {
+  const list = document.getElementById('studentsList');
+  if (!list) return;
+  if (!course.students?.length) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">👥</div><p>Sin alumnos aún. Tocá "+ Agregar alumno"</p></div>`;
+    return;
+  }
+  const sorted = [...course.students].sort((a,b) => (a.lastName+a.firstName).localeCompare(b.lastName+b.firstName,'es'));
+  list.innerHTML = sorted.map(s => {
+    const ini = (s.lastName?.[0]||'')+(s.firstName?.[0]||'');
+    return `<div class="student-item" onclick="openStudent('${s.id}')">
+      <div class="student-avatar">${s.photo?`<img src="${s.photo}" alt="">`:ini}</div>
+      <div class="student-info">
+        <div class="student-name">${s.lastName}, ${s.firstName}</div>
+        <div class="student-sub">${s.dni||'Sin DNI'}</div>
+        <div class="student-badges">
+          ${s.fichaFamilia?'<span class="badge-ok">📋 Ficha</span>':'<span class="badge-warn">📋 Sin ficha</span>'}
+          ${s.aptoMedico?'<span class="badge-ok">🏥 Apto</span>':'<span class="badge-warn">🏥 Sin apto</span>'}
+        </div>
+      </div>
+      <div class="course-arrow">›</div>
+    </div>`;
+  }).join('');
+}
+
+function filterStudents() {
+  const q = (document.getElementById('searchStudent')?.value||'').toLowerCase();
+  document.querySelectorAll('.student-item').forEach(el => {
+    el.style.display = (el.querySelector('.student-name')?.textContent||'').toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+function showAddStudent() {
+  window._newStudentPhoto = null;
+  showModal(`
+    <div class="modal-title">👤 Nuevo alumno</div>
+    <div class="photo-picker">
+      <div class="photo-preview" id="newStudentPhotoPreview">👤</div>
+      <div class="photo-btns">
+        <button class="btn-photo" onclick="document.getElementById('nsPhotoFile').click()">📷 Cámara</button>
+        <button class="btn-photo" onclick="document.getElementById('nsGalleryFile').click()">🖼️ Galería</button>
+        <input type="file" id="nsPhotoFile" accept="image/*" capture="environment" style="display:none" onchange="previewNewPhoto(this)">
+        <input type="file" id="nsGalleryFile" accept="image/*" style="display:none" onchange="previewNewPhoto(this)">
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">Apellido *</label>
+      <input class="form-input" id="newStudentLast" placeholder="Apellido"></div>
+    <div class="form-group"><label class="form-label">Nombre *</label>
+      <input class="form-input" id="newStudentFirst" placeholder="Nombre"></div>
+    <div class="form-group"><label class="form-label">DNI</label>
+      <input class="form-input" id="newStudentDni" placeholder="Número de DNI" type="number"></div>
+    <button class="btn-primary" onclick="addStudent()">✅ Agregar alumno</button>
+  `);
+  setTimeout(() => document.getElementById('newStudentLast')?.focus(), 100);
+}
+
+function previewNewPhoto(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    window._newStudentPhoto = e.target.result;
+    const p = document.getElementById('newStudentPhotoPreview');
+    if (p) p.innerHTML = `<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+  };
+  reader.readAsDataURL(file);
+}
+
+function addStudent() {
+  const lastName = document.getElementById('newStudentLast')?.value.trim();
+  const firstName = document.getElementById('newStudentFirst')?.value.trim();
+  if (!lastName || !firstName) { showToast('⚠️ Apellido y nombre son obligatorios'); return; }
+  const school = state.schools.find(s => s.id === state.currentSchoolId);
+  const course = school?.courses?.find(c => c.id === state.currentCourseId);
+  if (!course) { showToast('⚠️ Error: seleccioná un curso primero'); return; }
+  course.students.push({
+    id: generateId(), lastName, firstName,
+    dni: document.getElementById('newStudentDni')?.value.trim()||'',
+    photo: window._newStudentPhoto||null,
+    fichaFamilia: false, aptoMedico: false,
+    observations: '', notes: '', contacts: []
+  });
+  window._newStudentPhoto = null;
+  saveToStorage(); closeModal(); renderStudentsList(course); showToast('✅ Alumno agregado');
+}
+
+function showImportStudents() {
+  showModal(`
+    <div class="modal-title">📥 Importar lista de alumnos</div>
+    <p style="color:var(--text2);margin-bottom:12px;font-size:14px;line-height:1.6">
+      Un alumno por línea.<br>Formato: <strong>Apellido, Nombre</strong> o <strong>Apellido Nombre</strong>
+    </p>
+    <div class="form-group"><label class="form-label">Lista de alumnos</label>
+      <textarea class="form-textarea" id="importList" style="min-height:180px;font-family:monospace;font-size:13px"
+        placeholder="García, Juan&#10;López María&#10;Rodríguez, Ana Paula"></textarea></div>
+    <button class="btn-primary" onclick="processImport()">📥 Importar alumnos</button>
+  `);
+}
+
+function processImport() {
+  const text = document.getElementById('importList')?.value.trim();
+  if (!text) { showToast('⚠️ Pegá la lista primero'); return; }
+  const school = state.schools.find(s => s.id === state.currentSchoolId);
+  const course = school?.courses?.find(c => c.id === state.currentCourseId);
+  if (!course) { showToast('⚠️ Error: no hay curso seleccionado'); return; }
+  let count = 0;
+  text.split('\n').map(l => l.trim()).filter(l => l).forEach(line => {
+    let lastName = '', firstName = '';
+    if (line.includes(',')) {
+      const p = line.split(',');
+      lastName = p[0].trim(); firstName = p.slice(1).join(',').trim();
+    } else {
+      const p = line.split(' ');
+      lastName = p[0].trim(); firstName = p.slice(1).join(' ').trim();
+    }
+    if (!lastName) return;
+    course.students.push({
+      id: generateId(), lastName, firstName: firstName||'—', dni:'',
+      photo:null, fichaFamilia:false, aptoMedico:false, observations:'', notes:'', contacts:[]
+    });
+    count++;
+  });
+  saveToStorage(); closeModal(); renderStudentsList(course); showToast(`✅ ${count} alumnos importados`);
+}
+
+// STUDENT DETAIL
+function openStudent(id) {
+  const school = state.schools.find(s => s.id === state.currentSchoolId);
+  const course = school?.courses?.find(c => c.id === state.currentCourseId);
+  const student = course?.students?.find(s => s.id === id);
+  if (!student) return;
+  state.currentStudentId = id;
+  state.screenHistory.push('course');
+  renderStudentScreen(student, course); showScreen('student');
+}
+
+function renderStudentScreen(student, course) {
+  setHeaderTitle(`${student.lastName}, ${student.firstName}`);
+  const ini = (student.lastName?.[0]||'')+(student.firstName?.[0]||'');
+  document.getElementById('studentHero').innerHTML = `
+    <div class="student-hero-avatar" onclick="changeStudentPhoto('${student.id}')">
+      ${student.photo?`<img src="${student.photo}" alt="">`:ini}
+    </div>
+    <div class="student-hero-info">
+      <div class="student-hero-name">${student.lastName}, ${student.firstName}</div>
+      <div class="student-hero-course">${course.name}</div>
+    </div>
+    <button class="btn-edit-hero" onclick="showEditStudent('${student.id}')">✏️ Editar datos</button>
+  `;
+  renderStudentData(student, course);
+  renderStudentHistory(student, course);
+  renderStudentNotes(student);
+  switchStudentTab('datos');
+}
+
+function showEditStudent(sid) {
+  const sc = state.schools.find(s => s.id === state.currentSchoolId);
+  const co = sc?.courses?.find(c => c.id === state.currentCourseId);
+  const st = co?.students?.find(s => s.id === sid);
+  if (!st) return;
+  showModal(`
+    <div class="modal-title">✏️ Editar alumno</div>
+    <div class="form-group"><label class="form-label">Apellido *</label>
+      <input class="form-input" id="editStudentLast" value="${st.lastName}"></div>
+    <div class="form-group"><label class="form-label">Nombre *</label>
+      <input class="form-input" id="editStudentFirst" value="${st.firstName}"></div>
+    <div class="form-group"><label class="form-label">DNI</label>
+      <input class="form-input" id="editStudentDni" value="${st.dni||''}" type="number"></div>
+    <button class="btn-primary" onclick="saveEditStudent('${sid}')">💾 Guardar cambios</button>
+  `);
+}
+
+function saveEditStudent(sid) {
+  const sc = state.schools.find(s => s.id === state.currentSchoolId);
+  const co = sc?.courses?.find(c => c.id === state.currentCourseId);
+  const st = co?.students?.find(s => s.id === sid);
+  if (!st) return;
+  const last = document.getElementById('editStudentLast')?.value.trim();
+  const first = document.getElementById('editStudentFirst')?.value.trim();
+  if (!last || !first) { showToast('⚠️ Apellido y nombre son obligatorios'); return; }
+  st.lastName = last; st.firstName = first;
+  st.dni = document.getElementById('editStudentDni')?.value.trim()||'';
+  saveToStorage(); closeModal(); renderStudentScreen(st, co); showToast('✅ Alumno actualizado');
+}
+
+function renderStudentData(student, course) {
+  const contacts = student.contacts||[];
+  document.getElementById('studentDataForm').innerHTML = `
+    <div style="padding:16px">
+      <div class="data-section">
+        <div class="data-section-title">Documentación</div>
+        <div class="data-row">
+          <span class="data-label">📋 Ficha de familia</span>
+          <div class="toggle-btn">
+            <button class="toggle-option ${student.fichaFamilia?'active green':''}" onclick="toggleStudentField('${student.id}','fichaFamilia',true)">Sí</button>
+            <button class="toggle-option ${!student.fichaFamilia?'active red':''}" onclick="toggleStudentField('${student.id}','fichaFamilia',false)">No</button>
+          </div>
+        </div>
+        <div class="data-row">
+          <span class="data-label">🏥 Apto médico</span>
+          <div class="toggle-btn">
+            <button class="toggle-option ${student.aptoMedico?'active green':''}" onclick="toggleStudentField('${student.id}','aptoMedico',true)">Sí</button>
+            <button class="toggle-option ${!student.aptoMedico?'active red':''}" onclick="toggleStudentField('${student.id}','aptoMedico',false)">No</button>
+          </div>
+        </div>
+      </div>
+      <div class="data-section">
+        <div class="data-section-title">Contactos de emergencia</div>
+        ${contacts.map(c => `
+          <div class="contact-item">
+            <div class="contact-type">${c.type}</div>
+            <div class="contact-name">${c.name}</div>
+            <div class="contact-phone">
+              <span class="contact-phone-num">${c.phone}</span>
+              <button class="btn-call" onclick="callContact('${c.phone}')">📞 Llamar</button>
+            </div>
+          </div>`).join('')}
+        <button class="btn-add-course" style="margin-top:8px" onclick="showAddContact('${student.id}')">+ Agregar contacto</button>
+      </div>
+      <div class="data-section">
+        <div class="data-section-title">Observaciones</div>
+        <textarea class="obs-textarea" placeholder="Observaciones..." onchange="saveStudentField('${student.id}','observations',this.value)">${student.observations||''}</textarea>
+      </div>
+      <button class="btn-danger" style="margin-top:16px" onclick="confirmDeleteStudent('${student.id}')">🗑️ Eliminar alumno</button>
+    </div>`;
+}
+
+function toggleStudentField(sid, field, val) {
+  const sc = state.schools.find(s => s.id === state.currentSchoolId);
+  const co = sc?.courses?.find(c => c.id === state.currentCourseId);
+  const st = co?.students?.find(s => s.id === sid);
+  if (!st) return;
+  st[field] = val; saveToStorage(); renderStudentData(st, co);
+}
+
+function saveStudentField(sid, field, val) {
+  const sc = state.schools.find(s => s.id === state.currentSchoolId);
+  const co = sc?.courses?.find(c => c.id === state.currentCourseId);
+  const st = co?.students?.find(s => s.id === sid);
+  if (st) { st[field] = val; saveToStorage(); }
+}
+
+function renderStudentHistory(student, course) {
+  const container = document.getElementById('studentAttendanceHistory');
+  if (!container) return;
+  const byMonth = {};
+  for (const k in state.attendance) {
+    if (!k.startsWith(course.id+'_')) continue;
+    const date = k.replace(course.id+'_','');
+    const [y,m,d] = date.split('-');
+    const mk = `${y}-${m}`;
+    if (!byMonth[mk]) byMonth[mk] = {};
+    const att = state.attendance[k][student.id];
+    if (att !== undefined) byMonth[mk][d] = typeof att==='string'?att:(att.h1==='A'||att.h2==='A'?'A':'P');
+  }
+  if (!Object.keys(byMonth).length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📅</div><p>Sin registros aún</p></div>`;
+    return;
+  }
+  let html = '', totAll = 0, presAll = 0;
+  Object.keys(byMonth).sort().forEach(mk => {
+    const [y,m] = mk.split('-');
+    const days = byMonth[mk];
+    const tot = Object.keys(days).length;
+    const pres = Object.values(days).filter(v=>v==='P').length;
+    totAll+=tot; presAll+=pres;
+    const pct = tot>0?Math.round(pres/tot*100):100;
+    const pc = pct>=80?'pct-high':pct>=60?'pct-mid':'pct-low';
+    const mn = parseInt(m), dim = new Date(parseInt(y),mn,0).getDate(), fd = new Date(parseInt(y),mn-1,1).getDay();
+    let cells = '';
+    for(let i=0;i<fd;i++) cells+='<div class="day-cell day-empty"></div>';
+    for(let d=1;d<=dim;d++){
+      const ds=String(d).padStart(2,'0'), att=days[ds];
+      cells+=`<div class="day-cell ${att==='P'?'day-p':att==='A'?'day-a':'day-empty'}">${d}</div>`;
+    }
+    html+=`<div class="month-section">
+      <div class="month-title"><span>${MONTHS[mn-1]} ${y}</span><span class="month-pct ${pc}">${pct}%</span></div>
+      <div class="cal-weekdays">${DAYS_SHORT.map(d=>`<div class="cal-weekday">${d}</div>`).join('')}</div>
+      <div class="days-grid">${cells}</div></div>`;
+  });
+  const tp=totAll>0?Math.round(presAll/totAll*100):100;
+  container.innerHTML=`<div style="padding:16px">
+    <div class="month-title" style="margin-bottom:16px"><span>📊 Total anual</span>
+      <span class="month-pct ${tp>=80?'pct-high':tp>=60?'pct-mid':'pct-low'}">${tp}% · ${presAll}/${totAll} días</span></div>
+    ${html}</div>`;
+}
+
+function renderStudentNotes(student) {
+  const c = document.getElementById('studentNotes');
+  if (!c) return;
+  c.innerHTML=`<div style="padding:16px">
+    <div class="data-section-title">Notas del alumno</div>
+    <textarea class="obs-textarea" style="min-height:200px" id="studentNotesArea">${student.notes||''}</textarea>
+    <button class="btn-primary" style="margin-top:12px" onclick="saveStudentNotes('${student.id}')">💾 Guardar notas</button>
+  </div>`;
+}
+
+function saveStudentNotes(sid) {
+  const val = document.getElementById('studentNotesArea')?.value||'';
+  saveStudentField(sid,'notes',val); showToast('✅ Notas guardadas');
+}
+
+function changeStudentPhoto(sid) {
+  showModal(`
+    <div class="modal-title">📷 Foto del alumno</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <button class="btn-primary" onclick="document.getElementById('photoInputSt').click()">📷 Sacar foto</button>
+      <button class="btn-secondary" onclick="document.getElementById('galleryInputSt').click()">🖼️ Elegir de galería</button>
+      <input type="file" id="photoInputSt" accept="image/*" capture="environment" style="display:none" onchange="handlePhotoUpload('${sid}',this)">
+      <input type="file" id="galleryInputSt" accept="image/*" style="display:none" onchange="handlePhotoUpload('${sid}',this)">
+    </div>`);
+}
+
+function handlePhotoUpload(sid, input) {
+  const file = input.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const sc = state.schools.find(s => s.id === state.currentSchoolId);
+    const co = sc?.courses?.find(c => c.id === state.currentCourseId);
+    const st = co?.students?.find(s => s.id === sid);
+    if (st) { st.photo = e.target.result; saveToStorage(); closeModal(); renderStudentScreen(st,co); showToast('✅ Foto actualizada'); }
+  };
+  reader.readAsDataURL(file);
+}
+
+function showAddContact(sid) {
+  showModal(`
+    <div class="modal-title">📞 Agregar contacto</div>
+    <div class="form-group"><label class="form-label">Tipo</label>
+      <select class="form-select" id="contactType">
+        <option>Mamá</option><option>Papá</option><option>Tutor/a</option><option value="Otro">Otro (especificar)</option>
+      </select></div>
+    <div class="form-group" id="customTypeGroup" style="display:none"><label class="form-label">Especificar</label>
+      <input class="form-input" id="customType" placeholder="Ej: Abuelo, Tío"></div>
+    <div class="form-group"><label class="form-label">Nombre</label>
+      <input class="form-input" id="contactName" placeholder="Nombre completo"></div>
+    <div class="form-group"><label class="form-label">Teléfono</label>
+      <input class="form-input" id="contactPhone" placeholder="221 555-1234" type="tel"></div>
+    <button class="btn-primary" onclick="addContact('${sid}')">✅ Guardar contacto</button>`);
+  document.getElementById('contactType').addEventListener('change', function() {
+    document.getElementById('customTypeGroup').style.display = this.value==='Otro'?'':'none';
+  });
+}
+
+function addContact(sid) {
+  const te = document.getElementById('contactType');
+  const type = te.value==='Otro'?(document.getElementById('customType')?.value.trim()||'Otro'):te.value;
+  const name = document.getElementById('contactName')?.value.trim();
+  const phone = document.getElementById('contactPhone')?.value.trim();
+  if (!name||!phone) { showToast('⚠️ Nombre y teléfono son requeridos'); return; }
+  const sc = state.schools.find(s => s.id === state.currentSchoolId);
+  const co = sc?.courses?.find(c => c.id === state.currentCourseId);
+  const st = co?.students?.find(s => s.id === sid);
+  if (!st) return;
+  if (!st.contacts) st.contacts=[];
+  st.contacts.push({type,name,phone});
+  saveToStorage(); closeModal(); renderStudentData(st,co); showToast('✅ Contacto guardado');
+}
+
+function callContact(phone) { window.open('tel:'+phone.replace(/\s/g,''),'_blank'); }
+
+function confirmDeleteStudent(sid) {
+  showModal(`
+    <div class="modal-title" style="color:var(--red)">⚠️ Eliminar alumno</div>
+    <p style="color:var(--text2);margin-bottom:20px">Esta acción no se puede deshacer. ¿Estás seguro?</p>
+    <button class="btn-danger" onclick="deleteStudent('${sid}')">🗑️ Sí, eliminar</button>
+    <button class="btn-secondary" style="margin-top:8px" onclick="closeModal()">Cancelar</button>`);
+}
+
+function deleteStudent(sid) {
+  const sc = state.schools.find(s => s.id === state.currentSchoolId);
+  const co = sc?.courses?.find(c => c.id === state.currentCourseId);
+  if (!co) return;
+  co.students = co.students.filter(s => s.id !== sid);
+  saveToStorage(); closeModal(); goBack(); showToast('🗑️ Alumno eliminado');
+}
+
+// ATTENDANCE
+function renderAttendance(course) {
+  const today = new Date().toISOString().split('T')[0];
+  const dateInput = document.getElementById('attendanceDate');
+  
+  // Sync: if input exists but is empty, set today
+  if (dateInput && !dateInput.value) dateInput.value = today;
+  
+  const date = (dateInput && dateInput.value) ? dateInput.value : today;
+  const rec = state.attendance[course.id+'_'+date] || {};
+  const list = document.getElementById('attendanceList');
+  if (!list) return;
+  if (!course.students?.length) { list.innerHTML=`<div class="empty-state"><p>Agregá alumnos primero</p></div>`; return; }
+  const sorted = [...course.students].sort((a,b)=>(a.lastName+a.firstName).localeCompare(b.lastName+b.firstName,'es'));
+  const isSup = course.level==='superior';
+
+  // Summary bar
+  let nP=0, nA=0, nT=0, nS=0;
+  sorted.forEach(s => {
+    const a = rec[s.id];
+    if (a === undefined || a === 'P' || (typeof a === 'object' && a.h1 !== 'A' && a.h2 !== 'A')) nP++;
+    else if (a === 'A' || (typeof a === 'object' && a.h1 === 'A' && a.h2 === 'A')) nA++;
+    else if (a === 'T') nT++;
+    else if (a === 'SAF') nS++;
+  });
+
+  list.innerHTML = `
+    <div class="att-summary">
+      <span class="att-sum-chip att-p">✅ ${nP} pres.</span>
+      <span class="att-sum-chip att-a">❌ ${nA} aus.</span>
+      ${nT?`<span class="att-sum-chip att-t">🕐 ${nT} tarde</span>`:''}
+      ${nS?`<span class="att-sum-chip att-s">⚡ ${nS} SAF</span>`:''}
+    </div>
+    ${sorted.map(s => {
+      const ini = (s.lastName?.[0]||'')+(s.firstName?.[0]||'');
+      const av = s.photo?`<img src="${s.photo}" class="att-avatar">`:`<div class="att-avatar-initials">${ini}</div>`;
+      if (isSup) {
+        const att = (typeof rec[s.id]==='object' && rec[s.id]) ? rec[s.id] : {};
+        const h1=att.h1??null, h2=att.h2??null;
+        return `<div class="attendance-item">
+          <div class="att-student-row">${av}<div class="att-name">${s.lastName}, ${s.firstName}</div></div>
+          <div class="att-hours">
+            <div class="att-hour-row"><span class="att-hour-label">H1</span>${attBtns(s.id,'h1',h1,course.id,true)}</div>
+            <div class="att-hour-row"><span class="att-hour-label">H2</span>${attBtns(s.id,'h2',h2,course.id,true)}</div>
+          </div></div>`;
+      }
+      const att = typeof rec[s.id]==='string' ? rec[s.id] : null;
+      // Highlight row based on state
+      const rowClass = att==='A'?'att-row-a':att==='T'?'att-row-t':att==='SAF'?'att-row-s':att==='P'?'att-row-p':'';
+      return `<div class="attendance-item ${rowClass}">${av}
+        <div class="att-name">${s.lastName}, ${s.firstName}</div>
+        <div class="att-controls">${attBtns(s.id,null,att,course.id,false)}</div></div>`;
+    }).join('')}
+  `;
+}
+
+function attBtns(sid, hora, current, cid, isSup) {
+  const opts = [
+    ['P',  'P',   'att-p',   'att-p att-active'],
+    ['A',  'A',   'att-a',   'att-a att-active'],
+    ['T',  'T',   'att-t',   'att-t att-active'],
+    ['SAF','SAF', 'att-saf', 'att-saf att-active'],
+  ];
+  return opts.map(([val, lbl, baseClass, activeClass]) => {
+    const isActive = current === val;
+    const fn = isSup
+      ? `setAttH('${sid}','${hora}','${val}','${cid}')`
+      : `setAtt('${sid}','${val}','${cid}')`;
+    return `<button class="att-btn ${isActive ? activeClass : baseClass}" onclick="${fn}">${lbl}</button>`;
+  }).join('');
+}
+
+function loadAttendance() {
+  const sc=state.schools.find(s=>s.id===state.currentSchoolId);
+  const co=sc?.courses?.find(c=>c.id===state.currentCourseId);
+  if(co) renderAttendance(co);
+}
+
+function getAttDate() {
+  const el = document.getElementById('attendanceDate');
+  if (el && el.value) return el.value;
+  const today = new Date().toISOString().split('T')[0];
+  if (el) el.value = today;
+  return today;
+}
+
+function setAtt(sid, val, cid) {
+  const date = getAttDate();
+  const k=cid+'_'+date;
+  if(!state.attendance[k]) state.attendance[k]={};
+  // Toggle: clicking same button deselects it
+  if(state.attendance[k][sid] === val) {
+    delete state.attendance[k][sid];
+  } else {
+    state.attendance[k][sid]=val;
+  }
+  saveToStorage();
+  const sc=state.schools.find(s=>s.id===state.currentSchoolId);
+  const co=sc?.courses?.find(c=>c.id===cid); if(co) renderAttendance(co);
+}
+
+function setAttH(sid, hora, val, cid) {
+  const date = getAttDate();
+  const k=cid+'_'+date;
+  if(!state.attendance[k]) state.attendance[k]={};
+  if(typeof state.attendance[k][sid]!=='object'||!state.attendance[k][sid]) state.attendance[k][sid]={};
+  // Toggle: clicking same button deselects it
+  if(state.attendance[k][sid][hora] === val) {
+    delete state.attendance[k][sid][hora];
+  } else {
+    state.attendance[k][sid][hora]=val;
+  }
+  saveToStorage();
+  const sc=state.schools.find(s=>s.id===state.currentSchoolId);
+  const co=sc?.courses?.find(c=>c.id===cid); if(co) renderAttendance(co);
+}
+
+// ===== PREVIEW BEFORE SEND =====
+function showPreview(titulo, msg) {
+  const html = msg
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*(.+?)\*/g,'<strong>$1</strong>')
+    .replace(/_(.+?)_/g,'<em>$1</em>')
+    .replace(/\n/g,'<br>');
+  showModal(`
+    <div class="modal-title">${titulo}</div>
+    <div class="preview-box">${html}</div>
+    <button class="btn-primary" onclick="sendWhatsApp()">📤 Enviar por WhatsApp</button>
+    <button class="btn-secondary" style="margin-top:8px" onclick="copyPreview()">📋 Copiar texto</button>
+  `);
+  window._previewMsg = msg;
+}
+
+function sendWhatsApp() {
+  if (window._previewMsg)
+    window.open('https://wa.me/?text='+encodeURIComponent(window._previewMsg),'_blank');
+}
+
+function copyPreview() {
+  if (!window._previewMsg) return;
+  navigator.clipboard.writeText(window._previewMsg)
+    .then(() => showToast('📋 Texto copiado'))
+    .catch(() => showToast('⚠️ No se pudo copiar'));
+}
+
+function generateParte() {
+  const date = getAttDate();
+  const sc=state.schools.find(s=>s.id===state.currentSchoolId);
+  const co=sc?.courses?.find(c=>c.id===state.currentCourseId);
+  if(!co||!date) return;
+  const rec=state.attendance[co.id+'_'+date]||{};
+  const isSup=co.level==='superior';
+  const dStr=new Date(date+'T12:00:00').toLocaleDateString('es-AR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const sorted=[...(co.students||[])].sort((a,b)=>(a.lastName+a.firstName).localeCompare(b.lastName+b.firstName,'es'));
+
+  let msg=`📋 *PARTE DE ASISTENCIA*\n🏫 ${sc.name}\n📚 ${co.name}\n📅 ${dStr}\n\n`;
+
+  if (isSup) {
+    let totalFaltas=0, detalleAusentes=[], lP=[], lSAF=[];
+    sorted.forEach(s => {
+      const a=rec[s.id], n=`${s.lastName}, ${s.firstName}`;
+      const h1=a?.h1??null, h2=a?.h2??null;
+      const ausentesH=[];
+      if(h1==='A') ausentesH.push('H1');
+      if(h2==='A') ausentesH.push('H2');
+      if(ausentesH.length>0){ totalFaltas+=ausentesH.length; detalleAusentes.push({n,horas:ausentesH,faltas:ausentesH.length}); }
+      else if(h1==='SAF'||h2==='SAF') lSAF.push(n);
+      else lP.push(n);
+    });
+    msg+=`✅ Presentes: ${lP.length}\n`;
+    msg+=`❌ Total faltas: ${totalFaltas}\n`;
+    if(lSAF.length) msg+=`⚡ SAF: ${lSAF.length}\n`;
+    msg+=`👥 Total alumnos: ${co.students?.length||0}\n`;
+    if(detalleAusentes.length){
+      msg+=`\n*Ausencias por hora:*\n`;
+      detalleAusentes.forEach(({n,horas,faltas})=>{
+        msg+=`• ${n} — ${horas.join(' y ')} (${faltas} ${faltas===1?'falta':'faltas'})\n`;
+      });
+    }
+    if(lSAF.length) msg+=`\n*Sin Actividad Física:*\n${lSAF.map(n=>'• '+n).join('\n')}\n`;
+    if(!detalleAusentes.length&&!lSAF.length) msg+=`\n✨ Sin novedades — todos presentes\n`;
+  } else {
+    let lP=[],lA=[],lT=[],lS=[];
+    sorted.forEach(s=>{
+      const a=rec[s.id], n=`${s.lastName}, ${s.firstName}`;
+      if(a===undefined||a==='P') lP.push(n);
+      else if(a==='A') lA.push(n);
+      else if(a==='T') lT.push(n);
+      else if(a==='SAF') lS.push(n);
+      else lP.push(n);
+    });
+    msg+=`✅ Presentes: ${lP.length}\n❌ Ausentes: ${lA.length}\n`;
+    if(lT.length) msg+=`🕐 Tarde: ${lT.length}\n`;
+    if(lS.length) msg+=`⚡ SAF: ${lS.length}\n`;
+    msg+=`👥 Total: ${co.students?.length||0}\n`;
+    if(lA.length) msg+=`\n*Ausentes:*\n${lA.map(n=>'• '+n).join('\n')}\n`;
+    if(lT.length) msg+=`\n*Tarde:*\n${lT.map(n=>'• '+n).join('\n')}\n`;
+    if(lS.length) msg+=`\n*Sin Actividad Física:*\n${lS.map(n=>'• '+n).join('\n')}\n`;
+    if(!lA.length&&!lT.length&&!lS.length) msg+=`\n✨ Sin novedades — todos presentes\n`;
+  }
+  msg+=`\n_Prof. Daniel Ben — Ed. Física_`;
+  showPreview('📋 Vista previa del parte', msg);
+}
+
+
+// EVALUATIONS
+function renderEvaluations(course) {
+  const evals=state.evaluations[course.id]||[];
+  const list=document.getElementById('evalsList'); if(!list) return;
+  if(!evals.length){list.innerHTML=`<div class="empty-state"><div class="empty-state-icon">📝</div><p>Sin evaluaciones aún</p></div>`;return;}
+  const sorted=[...(course.students||[])].sort((a,b)=>(a.lastName+a.firstName).localeCompare(b.lastName+b.firstName,'es'));
+  list.innerHTML=evals.map(ev=>`
+    <div class="eval-card" id="eval-${ev.id}">
+      <div class="eval-header" onclick="toggleEval('${ev.id}')">
+        <div><div class="eval-title">${ev.title}</div>
+          <div class="eval-desc">${ev.description||''} · ${formatEvalType(ev.type)}</div></div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <button class="btn-edit-small" onclick="event.stopPropagation();showEditEval('${ev.id}','${course.id}')">✏️</button>
+          <span class="eval-chevron">▼</span>
+        </div>
+      </div>
+      <div class="eval-grades">${sorted.map(s=>renderGradeRow(s,ev,course)).join('')}</div>
+    </div>`).join('');
+}
+
+function formatEvalType(type) {
+  return {'entregado':'✅ Entregado/No entregado','asistio':'🏃 Asistió/No asistió','conceptual':'⭐ Conceptual','trayectoria':'📊 TEA/TEP/TED','numerica':'🔢 Numérica 1-10'}[type]||type;
+}
+
+function renderGradeRow(student, ev, course) {
+  const k=student.id+'_'+ev.id, g=state.grades[k]||'';
+  const ini=(student.lastName?.[0]||'')+(student.firstName?.[0]||'');
+  const av=student.photo?`<img src="${student.photo}" class="att-avatar">`:`<div class="att-avatar-initials">${ini}</div>`;
+  let ctrl='';
+  if(ev.type==='entregado') ctrl=`
+    <button class="grade-btn ${g==='E'?'sel g-en':''}" onclick="setGrade('${student.id}','${ev.id}','E')">✅ Entregó</button>
+    <button class="grade-btn ${g==='NE'?'sel g-ne':''}" onclick="setGrade('${student.id}','${ev.id}','NE')">❌ No entregó</button>`;
+  else if(ev.type==='asistio') ctrl=`
+    <button class="grade-btn ${g==='A'?'sel g-en':''}" onclick="setGrade('${student.id}','${ev.id}','A')">✅ Asistió</button>
+    <button class="grade-btn ${g==='NA'?'sel g-ne':''}" onclick="setGrade('${student.id}','${ev.id}','NA')">❌ No asistió</button>`;
+  else if(ev.type==='conceptual'){
+    const opts=course.level==='primaria'&&getLevelInfo(course.level,course.grade).cycle===1
+      ?[['D','Desap.','g-ne'],['R','Regular','g-r'],['B','Bueno','g-b'],['MB','Muy B.','g-mb'],['S','Sobresal.','g-ex']]
+      :[['M','Malo','g-ne'],['R','Regular','g-r'],['B','Bueno','g-b'],['MB','Muy B.','g-mb'],['E','Excl.','g-ex']];
+    ctrl=`<div class="grade-selector">${opts.map(([v,l,c])=>`<button class="grade-btn ${g===v?'sel '+c:''}" onclick="setGrade('${student.id}','${ev.id}','${v}')">${l}</button>`).join('')}</div>`;
+  } else if(ev.type==='trayectoria') ctrl=`
+    <button class="grade-btn ${g==='TEA'?'sel g-tea':''}" onclick="setGrade('${student.id}','${ev.id}','TEA')">TEA</button>
+    <button class="grade-btn ${g==='TEP'?'sel g-tep':''}" onclick="setGrade('${student.id}','${ev.id}','TEP')">TEP</button>
+    <button class="grade-btn ${g==='TED'?'sel g-ted':''}" onclick="setGrade('${student.id}','${ev.id}','TED')">TED</button>`;
+  else if(ev.type==='numerica') ctrl=`<input class="numeric-input" type="number" min="1" max="10" value="${g}" onchange="setGrade('${student.id}','${ev.id}',this.value)" placeholder="—">`;
+  return `<div class="eval-grade-row" id="grade-row-${student.id}-${ev.id}">${av}<div class="eval-grade-name">${student.lastName}, ${student.firstName}</div>${ctrl}</div>`;
+}
+
+function toggleEval(id) { document.getElementById('eval-'+id)?.classList.toggle('open'); }
+
+function setGrade(sid, eid, val) {
+  state.grades[sid+'_'+eid] = val;
+  saveToStorage();
+  // Re-render only the affected row immediately
+  const sc = state.schools.find(s => s.id === state.currentSchoolId);
+  const co = sc?.courses?.find(c => c.id === state.currentCourseId);
+  const ev = (state.evaluations[state.currentCourseId]||[]).find(e => e.id === eid);
+  const student = co?.students?.find(s => s.id === sid);
+  if (!co || !ev || !student) return;
+  const rowEl = document.getElementById(`grade-row-${sid}-${eid}`);
+  if (rowEl) rowEl.outerHTML = renderGradeRow(student, ev, co);
+}
+
+function showAddEval() {
+  const sc=state.schools.find(s=>s.id===state.currentSchoolId);
+  const co=sc?.courses?.find(c=>c.id===state.currentCourseId);
+  const isSec=co?.level==='secundaria';
+  const isP1=co?.level==='primaria'&&getLevelInfo(co.level,co.grade).cycle===1;
+  showModal(`
+    <div class="modal-title">📝 Nueva evaluación</div>
+    <div class="form-group"><label class="form-label">Título *</label>
+      <input class="form-input" id="evalTitle" placeholder="Ej: TP1 — Atletismo"></div>
+    <div class="form-group"><label class="form-label">Descripción</label>
+      <textarea class="form-textarea" id="evalDesc"></textarea></div>
+    <div class="form-group"><label class="form-label">Tipo de calificación</label>
+      <div class="eval-type-grid">
+        <button class="eval-type-btn" onclick="selectEvalType('entregado',this)">✅ Entregado / No entregado</button>
+        <button class="eval-type-btn" onclick="selectEvalType('asistio',this)">🏃 Asistió / No asistió</button>
+        <button class="eval-type-btn" onclick="selectEvalType('conceptual',this)">${isP1?'⭐ D/R/B/MB':'⭐ Conceptual'}</button>
+        ${isSec?`<button class="eval-type-btn" onclick="selectEvalType('trayectoria',this)">📊 TEA/TEP/TED</button>`:''}
+        <button class="eval-type-btn" onclick="selectEvalType('numerica',this)">🔢 Numérica 1-10</button>
+      </div></div>
+    <input type="hidden" id="evalType" value="">
+    <button class="btn-primary" onclick="addEval()">✅ Crear evaluación</button>`);
+}
+
+function selectEvalType(type, btn) {
+  document.querySelectorAll('.eval-type-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  document.getElementById('evalType').value=type;
+}
+
+function addEval() {
+  const title=document.getElementById('evalTitle')?.value.trim();
+  const type=document.getElementById('evalType')?.value;
+  if(!title){showToast('⚠️ Escribí un título');return;}
+  if(!type){showToast('⚠️ Seleccioná un tipo');return;}
+  const cid=state.currentCourseId;
+  if(!state.evaluations[cid]) state.evaluations[cid]=[];
+  state.evaluations[cid].push({id:generateId(),title,description:document.getElementById('evalDesc')?.value.trim()||'',type,date:new Date().toISOString().split('T')[0]});
+  saveToStorage(); closeModal();
+  const sc=state.schools.find(s=>s.id===state.currentSchoolId);
+  const co=sc?.courses?.find(c=>c.id===cid); if(co) renderEvaluations(co);
+  showToast('✅ Evaluación creada');
+}
+
+function showEditEval(evalId, courseId) {
+  const evals = state.evaluations[courseId]||[];
+  const ev = evals.find(e => e.id === evalId);
+  if (!ev) return;
+  showModal(`
+    <div class="modal-title">✏️ Editar evaluación</div>
+    <div class="form-group"><label class="form-label">Título *</label>
+      <input class="form-input" id="editEvalTitle" value="${ev.title}"></div>
+    <div class="form-group"><label class="form-label">Descripción</label>
+      <textarea class="form-textarea" id="editEvalDesc">${ev.description||''}</textarea></div>
+    <button class="btn-primary" onclick="saveEditEval('${evalId}','${courseId}')">💾 Guardar cambios</button>
+    <button class="btn-danger" style="margin-top:8px" onclick="deleteEval('${evalId}','${courseId}')">🗑️ Eliminar evaluación</button>
+  `);
+}
+
+function saveEditEval(evalId, courseId) {
+  const ev = (state.evaluations[courseId]||[]).find(e => e.id === evalId);
+  if (!ev) return;
+  const title = document.getElementById('editEvalTitle')?.value.trim();
+  if (!title) { showToast('⚠️ Escribí un título'); return; }
+  ev.title = title;
+  ev.description = document.getElementById('editEvalDesc')?.value.trim()||'';
+  saveToStorage(); closeModal();
+  const sc = state.schools.find(s => s.id === state.currentSchoolId);
+  const co = sc?.courses?.find(c => c.id === courseId);
+  if (co) renderEvaluations(co);
+  showToast('✅ Evaluación actualizada');
+}
+
+function deleteEval(evalId, courseId) {
+  state.evaluations[courseId] = (state.evaluations[courseId]||[]).filter(e => e.id !== evalId);
+  saveToStorage(); closeModal();
+  const sc = state.schools.find(s => s.id === state.currentSchoolId);
+  const co = sc?.courses?.find(c => c.id === courseId);
+  if (co) renderEvaluations(co);
+  showToast('🗑️ Evaluación eliminada');
+}
+
+// CALIFICACIONES
+function renderCalificaciones(course) {
+  const list=document.getElementById('calificacionesList'); if(!list) return;
+  const students=[...(course.students||[])].sort((a,b)=>(a.lastName+a.firstName).localeCompare(b.lastName+b.firstName,'es'));
+  if(!students.length){list.innerHTML=`<div class="empty-state"><p>Sin alumnos aún</p></div>`;return;}
+  const periods=getPeriods(course.level,course.grade);
+  let html='';
+  periods.forEach(period=>{
+    html+=`<div class="cal-section-title">${period.label}</div>`;
+    students.forEach(s=>{
+      const k=s.id+'_'+course.id+'_'+period.key, cg=state.periodGrades[k]||'';
+      let gi='';
+      if(course.level==='primaria'){
+        if(getLevelInfo(course.level,course.grade).cycle===1){
+          gi=`<select class="cal-conceptual-select" onchange="setPeriodGrade('${s.id}','${course.id}','${period.key}',this.value)">
+            <option value="">—</option>
+            <option value="D" ${cg==='D'?'selected':''}>Desaprobado</option>
+            <option value="R" ${cg==='R'?'selected':''}>Regular</option>
+            <option value="B" ${cg==='B'?'selected':''}>Bueno</option>
+            <option value="MB" ${cg==='MB'?'selected':''}>Muy Bueno</option>
+            <option value="S" ${cg==='S'?'selected':''}>Sobresaliente</option></select>`;
+        } else {
+          gi=`<input class="cal-grade-input" type="number" min="1" max="10" value="${cg}" onchange="setPeriodGrade('${s.id}','${course.id}','${period.key}',this.value)" placeholder="—">`;
+        }
+      } else if(course.level==='secundaria'){
+        if(period.type==='cierre') gi=`<input class="cal-grade-input" type="number" min="1" max="10" value="${cg}" onchange="setPeriodGrade('${s.id}','${course.id}','${period.key}',this.value)" placeholder="—">`;
+        else gi=`<select class="trayectoria-select" onchange="setPeriodGrade('${s.id}','${course.id}','${period.key}',this.value)">
+          <option value="">—</option>
+          <option value="TEA" ${cg==='TEA'?'selected':''}>TEA</option>
+          <option value="TEP" ${cg==='TEP'?'selected':''}>TEP</option>
+          <option value="TED" ${cg==='TED'?'selected':''}>TED</option>
+          <option value="CI" ${cg==='CI'?'selected':''}>Cont. Intensificando</option></select>`;
+      } else {
+        gi=`<input class="cal-grade-input" type="number" min="1" max="10" value="${cg}" onchange="setPeriodGrade('${s.id}','${course.id}','${period.key}',this.value)" placeholder="—">`;
+      }
+      html+=`<div class="cal-student-row">
+        <div class="cal-name">${s.lastName}, ${s.firstName}</div>
+        <div class="cal-period-grade"><span class="cal-period-label">${period.shortLabel}</span>${gi}</div></div>`;
+    });
+  });
+  list.innerHTML=html;
+}
+
+function getPeriods(level) {
+  if(level==='primaria') return [
+    {key:'t1',label:'1° Trimestre',shortLabel:'1T',type:'cierre'},
+    {key:'t2',label:'2° Trimestre',shortLabel:'2T',type:'cierre'},
+    {key:'t3',label:'3° Trimestre',shortLabel:'3T',type:'cierre'}];
+  if(level==='secundaria') return [
+    {key:'c1m',label:'1° Cuatrimestre — Cursada',shortLabel:'1C',type:'cursada'},
+    {key:'c1f',label:'1° Cuatrimestre — Cierre',shortLabel:'1CF',type:'cierre'},
+    {key:'c2m',label:'2° Cuatrimestre — Cursada',shortLabel:'2C',type:'cursada'},
+    {key:'c2f',label:'2° Cuatrimestre — Cierre',shortLabel:'2CF',type:'cierre'}];
+  return [{key:'c1',label:'1° Cuatrimestre',shortLabel:'1C',type:'cierre'},{key:'c2',label:'2° Cuatrimestre',shortLabel:'2C',type:'cierre'}];
+}
+
+function setPeriodGrade(sid,cid,period,val) { state.periodGrades[sid+'_'+cid+'_'+period]=val; saveToStorage(); }
+
+// TEAM BUILDER
+function showTeamBuilder() {
+  const date=document.getElementById('attendanceDate')?.value;
+  const sc=state.schools.find(s=>s.id===state.currentSchoolId);
+  const co=sc?.courses?.find(c=>c.id===state.currentCourseId);
+  if(!co||!co.students?.length){showToast('No hay alumnos en el curso');return;}
+  const rec=state.attendance[co.id+'_'+date]||{};
+  const isSup=co.level==='superior';
+  const disponibles=[...co.students].filter(s=>{
+    const a=rec[s.id]; if(a===undefined) return true;
+    if(isSup) return (a?.h1!=='A'&&a?.h1!=='SAF')||(a?.h2!=='A'&&a?.h2!=='SAF');
+    return a!=='A'&&a!=='SAF';
+  }).sort((a,b)=>(a.lastName+a.firstName).localeCompare(b.lastName+b.firstName,'es'));
+  if(disponibles.length<2){showToast('Se necesitan al menos 2 alumnos');return;}
+  window._teamState={disponibles,count:2,mode:'azar',data:null,schoolName:sc.name,courseName:co.name};
+  const numBtns=[2,3,4,5,6].map(n=>{
+    const dis=n>disponibles.length?'style="opacity:0.3;pointer-events:none"':'';
+    return `<button class="team-num-btn ${n===2?'selected':''}" onclick="selectTeamCount(${n},this)" ${dis}>${n}</button>`;
+  }).join('');
+  showModal(
+    '<div class="modal-title">Armar Equipos</div>'+
+    '<p class="team-subtitle">Disponibles: <strong>'+disponibles.length+'</strong></p>'+
+    '<div class="form-group"><label class="form-label">Cantidad de equipos</label>'+
+    '<div class="team-num-selector" id="teamNumSelector">'+numBtns+'</div></div>'+
+    '<div class="form-group"><label class="form-label">Modo</label>'+
+    '<div class="toggle-btn" style="width:100%">'+
+    '<button class="toggle-option active" id="modeAzar" onclick="setTeamMode(\'azar\')">🎲 Al azar</button>'+
+    '<button class="toggle-option" id="modeEquil" onclick="setTeamMode(\'equilibrado\')">⚖️ Parejos</button>'+
+    '</div></div>'+
+    '<button class="btn-primary" onclick="generarEquipos()">Generar equipos</button>'+
+    '<div id="teamsResult" style="margin-top:16px"></div>'+
+    '<button class="btn-secondary hidden" id="btnShareTeams" onclick="compartirEquipos()">Compartir por WhatsApp</button>'
+  );
+}
+
+function selectTeamCount(n,btn) {
+  document.querySelectorAll('.team-num-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  if(window._teamState) window._teamState.count=n;
+}
+
+function setTeamMode(mode) {
+  if(window._teamState) window._teamState.mode=mode;
+  document.getElementById('modeAzar')?.classList.toggle('active',mode==='azar');
+  document.getElementById('modeEquil')?.classList.toggle('active',mode!=='azar');
+}
+
+function generarEquipos() {
+  const ts=window._teamState;
+  if(!ts||!ts.disponibles||ts.disponibles.length<2){showToast('Error: volvé a abrir Equipos');return;}
+  let pool=ts.disponibles.slice();
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=pool[i];pool[i]=pool[j];pool[j]=t;}
+  const teams=[];
+  for(let i=0;i<ts.count;i++) teams.push({num:i+1,members:[]});
+  pool.forEach((s,i)=>teams[i%ts.count].members.push(s));
+  ts.data=teams;
+  const colors=['var(--primary)','var(--secondary)','var(--purple)','var(--green)','var(--accent)'];
+  let html='';
+  teams.forEach((team,i)=>{
+    let members='';
+    team.members.forEach((s,j)=>{
+      const ini=(s.lastName?.[0]||'')+(s.firstName?.[0]||'');
+      const av=s.photo?`<img src="${s.photo}" style="width:26px;height:26px;border-radius:50%;object-fit:cover;flex-shrink:0">`
+        :`<div style="width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;color:white;flex-shrink:0">${ini}</div>`;
+      members+=`<div class="team-member"><span class="team-member-num">${j+1}.</span>${av}<span>${s.lastName}, ${s.firstName}</span></div>`;
+    });
+    html+=`<div class="team-card" style="border-left-color:${colors[i%colors.length]}">
+      <div class="team-header" style="color:${colors[i%colors.length]}">Equipo ${team.num} <span class="team-count">${team.members.length} jugadores</span></div>
+      <div class="team-members">${members}</div></div>`;
+  });
+  document.getElementById('teamsResult').innerHTML=html;
+  document.getElementById('btnShareTeams')?.classList.remove('hidden');
+}
+
+function compartirEquipos() {
+  const ts=window._teamState; if(!ts||!ts.data) return;
+  let msg='EQUIPOS DEL DIA\n'+ts.schoolName+' - '+ts.courseName+'\n'+new Date().toLocaleDateString('es-AR')+'\n\n';
+  ts.data.forEach(t=>{
+    msg+='Equipo '+t.num+' ('+t.members.length+' jugadores)\n';
+    t.members.forEach((s,j)=>{msg+='  '+(j+1)+'. '+s.lastName+', '+s.firstName+'\n';});
+    msg+='\n';
+  });
+  showPreview('⚽ Vista previa — Equipos', msg+'Ed. Fisica - ProfeApp');
+}
+
+// AGENDA ESCUELA
+function renderSchoolAgenda(school) {
+  const items=(state.agendaGlobal||[]).filter(a=>a.schoolId===school.id);
+  const c=document.getElementById('agendaContainer'); if(!c) return;
+  if(!items.length){c.innerHTML=`<div class="agenda-empty"><div style="font-size:40px">📅</div><p>Sin eventos</p></div>`;return;}
+  c.innerHTML=[...items].sort((a,b)=>a.date.localeCompare(b.date)).map(item=>{
+    const d=new Date(item.date+'T12:00:00');
+    return `<div class="agenda-item">
+      <div class="agenda-date-block"><div class="agenda-day">${d.getDate()}</div><div class="agenda-month">${MONTHS_SHORT[d.getMonth()]}</div></div>
+      <div class="agenda-info"><div class="agenda-title">${item.title}</div><div class="agenda-desc">${item.description||''}</div>
+        ${item.time?`<div class="agenda-time">🕐 ${item.time}</div>`:''}</div>
+      <button class="btn-edit-small" onclick="showEditAgendaItem('${item.id}')">✏️</button></div>`;
+  }).join('');
+}
+
+function showAddAgendaItem() {
+  showModal(`
+    <div class="modal-title">📅 Nuevo evento</div>
+    <div class="form-group"><label class="form-label">Título *</label>
+      <input class="form-input" id="agendaTitle" placeholder="Ej: Acto escolar"></div>
+    <div class="form-group"><label class="form-label">Descripción</label>
+      <textarea class="form-textarea" id="agendaDesc"></textarea></div>
+    <div class="form-group"><label class="form-label">Fecha</label>
+      <input class="form-input" id="agendaDate" type="date" value="${new Date().toISOString().split('T')[0]}"></div>
+    <div class="form-group"><label class="form-label">Hora (opcional)</label>
+      <input class="form-input" id="agendaTime" type="time"></div>
+    <div class="form-group"><label class="form-label">Recordatorio</label>
+      <select class="form-select" id="agendaReminder">
+        <option value="none">Sin recordatorio</option>
+        <option value="sameday">Mismo día</option>
+        <option value="1day">1 día antes</option>
+        <option value="2days">2 días antes</option>
+      </select></div>
+    <button class="btn-primary" onclick="addAgendaItem()">✅ Guardar evento</button>`);
+}
+
+function addAgendaItem() {
+  const title=document.getElementById('agendaTitle')?.value.trim();
+  const date=document.getElementById('agendaDate')?.value;
+  if(!title||!date){showToast('⚠️ Título y fecha son obligatorios');return;}
+  if(!state.agendaGlobal) state.agendaGlobal=[];
+  state.agendaGlobal.push({
+    id:generateId(),title,
+    description:document.getElementById('agendaDesc')?.value.trim()||'',
+    date,time:document.getElementById('agendaTime')?.value||'',
+    reminder:document.getElementById('agendaReminder')?.value||'none',
+    schoolId:state.currentSchoolId
+  });
+  saveToStorage(); closeModal();
+  const sc=state.schools.find(s=>s.id===state.currentSchoolId);
+  if(sc) renderSchoolAgenda(sc); showToast('✅ Evento agregado');
+}
+
+// AGENDA GLOBAL
+function showAgendaGlobal() {
+  state.selectedAgendaDate=new Date().toISOString().split('T')[0];
+  showModal(`
+    <div class="modal-title">📅 Agenda General</div>
+    <div id="agendaGlobalContent"></div>
+    <button class="btn-add-course" style="margin-top:8px" onclick="showAddAgendaGlobal()">+ Nuevo evento</button>`);
+  renderAgendaGlobalContent();
+}
+
+function renderAgendaGlobalContent() {
+  const c=document.getElementById('agendaGlobalContent'); if(!c) return;
+  const now=new Date(), y=now.getFullYear(), m=now.getMonth();
+  const fd=new Date(y,m,1).getDay(), dim=new Date(y,m+1,0).getDate();
+  const today=now.toISOString().split('T')[0];
+  const edates=new Set((state.agendaGlobal||[]).map(a=>a.date));
+  let calDays='';
+  for(let i=0;i<fd;i++) calDays+='<div class="cal-day empty"></div>';
+  for(let d=1;d<=dim;d++){
+    const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const iT=ds===today,hE=edates.has(ds),iS=ds===state.selectedAgendaDate;
+    calDays+=`<div class="cal-day ${iT?'today':''} ${hE&&!iT?'has-event':''} ${iS&&!iT?'selected':''}" onclick="selectAgendaDate('${ds}')">${d}</div>`;
+  }
+  const sel=state.selectedAgendaDate||today;
+  const dayEvs=(state.agendaGlobal||[]).filter(a=>a.date===sel);
+  const dStr=new Date(sel+'T12:00:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
+  const evHtml=!dayEvs.length
+    ?`<p style="color:var(--text3);text-align:center;padding:20px">Sin eventos para este día</p>`
+    :dayEvs.map(ev=>`<div class="agenda-item" style="margin-bottom:8px"><div class="agenda-info">
+        <div class="agenda-title">${ev.title}</div><div class="agenda-desc">${ev.description||''}</div>
+        ${ev.time?`<div class="agenda-time">🕐 ${ev.time}</div>`:''}
+        ${ev.schoolId?`<div style="font-size:11px;color:var(--text3);margin-top:4px">📍 ${state.schools.find(s=>s.id===ev.schoolId)?.name||''}</div>`:''}
+      </div></div>`).join('');
+  c.innerHTML=`
+    <div class="mini-calendar">
+      <div class="agenda-month-header"><span class="agenda-month-title">${MONTHS[m]} ${y}</span></div>
+      <div class="cal-weekdays">${DAYS_SHORT.map(d=>`<div class="cal-weekday">${d}</div>`).join('')}</div>
+      <div class="cal-days">${calDays}</div>
+    </div>
+    <div class="day-events-title">${dStr.charAt(0).toUpperCase()+dStr.slice(1)}</div>
+    ${evHtml}`;
+}
+
+function selectAgendaDate(date) { state.selectedAgendaDate=date; renderAgendaGlobalContent(); }
+
+function showAddAgendaGlobal() {
+  const opts=state.schools.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+  showModal(`
+    <div class="modal-title">📅 Nuevo evento</div>
+    <div class="form-group"><label class="form-label">Título *</label>
+      <input class="form-input" id="agGlobalTitle" placeholder="Ej: Reunión de personal"></div>
+    <div class="form-group"><label class="form-label">Descripción</label>
+      <textarea class="form-textarea" id="agGlobalDesc"></textarea></div>
+    <div class="form-group"><label class="form-label">Fecha</label>
+      <input class="form-input" id="agGlobalDate" type="date" value="${state.selectedAgendaDate||new Date().toISOString().split('T')[0]}"></div>
+    <div class="form-group"><label class="form-label">Hora</label>
+      <input class="form-input" id="agGlobalTime" type="time"></div>
+    ${opts?`<div class="form-group"><label class="form-label">Colegio (opcional)</label>
+      <select class="form-select" id="agGlobalSchool"><option value="">General</option>${opts}</select></div>`:''}
+    <button class="btn-primary" onclick="addAgendaGlobal()">✅ Guardar</button>`);
+}
+
+function addAgendaGlobal() {
+  const title=document.getElementById('agGlobalTitle')?.value.trim();
+  const date=document.getElementById('agGlobalDate')?.value;
+  if(!title||!date){showToast('⚠️ Completá título y fecha');return;}
+  if(!state.agendaGlobal) state.agendaGlobal=[];
+  state.agendaGlobal.push({
+    id:generateId(),title,
+    description:document.getElementById('agGlobalDesc')?.value.trim()||'',
+    date,time:document.getElementById('agGlobalTime')?.value||'',
+    schoolId:document.getElementById('agGlobalSchool')?.value||'',
+    reminder:'none'
+  });
+  saveToStorage(); closeModal(); showToast('✅ Evento guardado');
+}
+
+// REPORTES
+function showReportes() {
+  showModal(`
+    <div class="modal-title">📊 Reportes</div>
+    <div class="report-card" onclick="showGraficosAsistencia()"><div class="report-icon">📈</div>
+      <div class="report-info"><div class="report-title">Gráficos de asistencia</div><div class="report-sub">Visual por alumno y por mes</div></div></div>
+    <div class="report-card" onclick="reporteAsistenciaMensual()"><div class="report-icon">📋</div>
+      <div class="report-info"><div class="report-title">Asistencia mensual</div><div class="report-sub">Porcentaje por alumno y curso</div></div></div>
+    <div class="report-card" onclick="reporteAsistenciaAnual()"><div class="report-icon">📅</div>
+      <div class="report-info"><div class="report-title">Cierre anual</div><div class="report-sub">Total de asistencia del año</div></div></div>
+    <div class="report-card" onclick="showInformePeriodo()"><div class="report-icon">📄</div>
+      <div class="report-info"><div class="report-title">Informe trimestral / cuatrimestral</div><div class="report-sub">Notas y asistencia por período</div></div></div>
+    <div class="report-card" onclick="reporteAusentes()"><div class="report-icon">🔴</div>
+      <div class="report-info"><div class="report-title">Documentación pendiente</div><div class="report-sub">Sin ficha / sin apto médico</div></div></div>`);
+}
+
+function showGraficosAsistencia() {
+  const opts=state.schools.map(s=>s.courses?.map(c=>`<option value="${s.id}|${c.id}">${s.name} — ${c.name}</option>`).join('')).join('');
+  showModal(`
+    <div class="modal-title">📈 Gráficos de asistencia</div>
+    <div class="form-group"><label class="form-label">Seleccioná el curso</label>
+      <select class="form-select" id="graficosCourseSelect" onchange="renderAttendanceChart()">
+        <option value="">— Elegí un curso —</option>${opts}</select></div>
+    <div id="graficosContainer"></div>`);
+}
+
+function renderAttendanceChart() {
+  const val=document.getElementById('graficosCourseSelect')?.value; if(!val) return;
+  const [sid,cid]=val.split('|');
+  const sc=state.schools.find(s=>s.id===sid), co=sc?.courses?.find(c=>c.id===cid);
+  if(!co?.students?.length) return;
+  const students=[...co.students].sort((a,b)=>(a.lastName+a.firstName).localeCompare(b.lastName+b.firstName,'es'));
+  let html='<div class="chart-section-title">Asistencia por alumno</div>';
+  students.forEach(s=>{
+    let tot=0,pres=0;
+    for(const k in state.attendance){
+      if(!k.startsWith(co.id+'_')) continue;
+      const a=state.attendance[k][s.id]; if(a===undefined) continue;
+      tot++;
+      if(typeof a==='string'?(a==='P'||a==='T'):(a.h1!=='A'&&a.h2!=='A')) pres++;
+    }
+    const pct=tot>0?Math.round(pres/tot*100):0;
+    const col=pct>=80?'var(--green)':pct>=60?'#f59e0b':'var(--red)';
+    html+=`<div style="margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px">
+        <span>${s.lastName}, ${s.firstName}</span><span style="color:${col};font-weight:700">${pct}%</span></div>
+      <div style="background:var(--card2);border-radius:4px;height:8px;overflow:hidden">
+        <div style="width:${pct}%;background:${col};height:100%;border-radius:4px"></div></div></div>`;
+  });
+  const ms=getMonthlyStats(co);
+  if(Object.keys(ms).length){
+    html+='<div class="chart-section-title" style="margin-top:20px">Promedio mensual del curso</div><div class="month-bars">';
+    Object.entries(ms).sort().forEach(([mk,st])=>{
+      const [,m]=mk.split('-'), pct=st.total>0?Math.round(st.presentes/st.total*100):0;
+      const col=pct>=80?'var(--green)':pct>=60?'#f59e0b':'var(--red)';
+      html+=`<div class="month-bar-col"><div class="month-bar-wrap">
+        <div class="month-bar-pct">${pct}%</div>
+        <div class="month-bar-fill" style="height:${pct}%;background:${col}"></div></div>
+        <div class="month-bar-label">${MONTHS_SHORT[parseInt(m)-1]}</div></div>`;
+    });
+    html+='</div>';
+  }
+  document.getElementById('graficosContainer').innerHTML=html;
+}
+
+function getMonthlyStats(course) {
+  const stats={};
+  for(const k in state.attendance){
+    if(!k.startsWith(course.id+'_')) continue;
+    const [,mn]=k.replace(course.id+'_','').split('-').slice(0,2);
+    const mk=k.replace(course.id+'_','').substring(0,7);
+    if(!stats[mk]) stats[mk]={total:0,presentes:0};
+    const rec=state.attendance[k];
+    course.students?.forEach(s=>{
+      const a=rec[s.id]; if(a===undefined) return;
+      stats[mk].total++;
+      if(typeof a==='string'?(a==='P'||a==='T'):(a.h1!=='A'&&a.h2!=='A')) stats[mk].presentes++;
+    });
+  }
+  return stats;
+}
+
+function showInformePeriodo() {
+  const opts=state.schools.map(s=>s.courses?.map(c=>`<option value="${s.id}|${c.id}">${s.name} — ${c.name}</option>`).join('')).join('');
+  showModal(`
+    <div class="modal-title">📄 Informe de período</div>
+    <div class="form-group"><label class="form-label">Curso</label>
+      <select class="form-select" id="informeCourseSelect" onchange="updateInformePeriodos()">
+        <option value="">— Elegí un curso —</option>${opts}</select></div>
+    <div class="form-group"><label class="form-label">Período</label>
+      <select class="form-select" id="informePeriodoSelect" onchange="renderInformePreview()">
+        <option value="">— Elegí un período —</option></select></div>
+    <div id="informePreview"></div>
+    <button class="btn-primary hidden" id="btnShareInforme" onclick="shareInforme()" style="margin-top:12px">📤 Compartir por WhatsApp</button>`);
+}
+
+function updateInformePeriodos() {
+  const val=document.getElementById('informeCourseSelect')?.value; if(!val) return;
+  const [sid,cid]=val.split('|');
+  const co=state.schools.find(s=>s.id===sid)?.courses?.find(c=>c.id===cid); if(!co) return;
+  const sel=document.getElementById('informePeriodoSelect');
+  if(sel) sel.innerHTML='<option value="">— Elegí un período —</option>'+getPeriods(co.level).map(p=>`<option value="${p.key}">${p.label}</option>`).join('');
+}
+
+function renderInformePreview() {
+  const cv=document.getElementById('informeCourseSelect')?.value;
+  const pk=document.getElementById('informePeriodoSelect')?.value;
+  if(!cv||!pk) return;
+  const [sid,cid]=cv.split('|');
+  const sc=state.schools.find(s=>s.id===sid), co=sc?.courses?.find(c=>c.id===cid); if(!co) return;
+  const students=[...(co.students||[])].sort((a,b)=>(a.lastName+a.firstName).localeCompare(b.lastName+b.firstName,'es'));
+  let html=`<div class="informe-header">${sc.name} — ${co.name}</div>
+    <div style="display:flex;justify-content:space-between;padding:6px 12px;background:var(--card2);border-radius:6px;margin-bottom:4px;font-size:12px;font-weight:700;color:var(--text2)">
+      <span>Alumno</span><span>Nota</span><span>Asist.</span></div>`;
+  students.forEach(s=>{
+    const g=state.periodGrades[s.id+'_'+cid+'_'+pk]||'—';
+    let tot=0,pres=0;
+    for(const k in state.attendance){
+      if(!k.startsWith(cid+'_')) continue;
+      const a=state.attendance[k][s.id]; if(a===undefined) continue;
+      tot++;
+      if(typeof a==='string'?(a==='P'||a==='T'):(a.h1!=='A'&&a.h2!=='A')) pres++;
+    }
+    const pct=tot>0?Math.round(pres/tot*100):100;
+    const col=pct>=80?'var(--green)':pct>=60?'#f59e0b':'var(--red)';
+    html+=`<div class="informe-row">
+      <span class="informe-name">${s.lastName}, ${s.firstName}</span>
+      <span class="informe-grade">${g}</span>
+      <span class="informe-pct" style="color:${col}">${pct}%</span></div>`;
+  });
+  document.getElementById('informePreview').innerHTML=html;
+  document.getElementById('btnShareInforme')?.classList.remove('hidden');
+}
+
+function shareInforme() {
+  const cv=document.getElementById('informeCourseSelect')?.value;
+  const pk=document.getElementById('informePeriodoSelect')?.value;
+  if(!cv||!pk) return;
+  const [sid,cid]=cv.split('|');
+  const sc=state.schools.find(s=>s.id===sid), co=sc?.courses?.find(c=>c.id===cid); if(!co) return;
+  const period=getPeriods(co.level).find(p=>p.key===pk);
+  const students=[...(co.students||[])].sort((a,b)=>(a.lastName+a.firstName).localeCompare(b.lastName+b.firstName,'es'));
+  let msg=`📄 *INFORME — ${period?.label||pk}*\n🏫 ${sc.name}\n📚 ${co.name}\n\n`;
+  students.forEach(s=>{
+    const g=state.periodGrades[s.id+'_'+cid+'_'+pk]||'—';
+    let tot=0,pres=0;
+    for(const k in state.attendance){
+      if(!k.startsWith(cid+'_')) continue;
+      const a=state.attendance[k][s.id]; if(a===undefined) continue;
+      tot++; if(typeof a==='string'?(a==='P'||a==='T'):(a.h1!=='A'&&a.h2!=='A')) pres++;
+    }
+    msg+=`• ${s.lastName}, ${s.firstName} — Nota: ${g} — Asist: ${tot>0?Math.round(pres/tot*100):100}%\n`;
+  });
+  showPreview('📄 Vista previa — Informe', msg+'\n_Ed. Física — ProfeApp_');
+}
+
+function reporteAsistenciaMensual() {
+  const now=new Date(), y=now.getFullYear(), m=String(now.getMonth()+1).padStart(2,'0');
+  let r=`📊 *ASISTENCIA MENSUAL — ${MONTHS[now.getMonth()]} ${y}*\n\n`;
+  state.schools.forEach(sc=>{
+    if(!sc.courses?.length) return; r+=`🏫 *${sc.name}*\n`;
+    sc.courses.forEach(co=>{
+      if(!co.students?.length) return; r+=`  📚 ${co.name}\n`;
+      [...co.students].sort((a,b)=>(a.lastName+a.firstName).localeCompare(b.lastName+b.firstName,'es')).forEach(s=>{
+        let tot=0,pres=0;
+        for(const k in state.attendance){
+          if(!k.startsWith(co.id+'_')) continue;
+          const d=k.replace(co.id+'_',''); if(!d.startsWith(`${y}-${m}`)) continue;
+          const a=state.attendance[k][s.id]; if(a===undefined) continue;
+          tot++; if(typeof a==='string'?(a==='P'||a==='T'):(a.h1!=='A'&&a.h2!=='A')) pres++;
+        }
+        const pct=tot>0?Math.round(pres/tot*100):100;
+        r+=`    ${pct>=80?'✅':pct>=60?'⚠️':'❌'} ${s.lastName}, ${s.firstName}: ${pct}% (${pres}/${tot})\n`;
+      });
+    }); r+='\n';
+  });
+  showPreview('📊 Vista previa — Asistencia mensual', r+`\n_ProfeApp · Ed. Física · PBA_`);
+}
+
+function reporteAsistenciaAnual() {
+  const y=new Date().getFullYear();
+  let r=`📊 *CIERRE ANUAL ${y} — ASISTENCIA*\n\n`;
+  state.schools.forEach(sc=>{
+    if(!sc.courses?.length) return; r+=`🏫 *${sc.name}*\n`;
+    sc.courses.forEach(co=>{
+      if(!co.students?.length) return; r+=`  📚 ${co.name}\n`;
+      [...co.students].sort((a,b)=>(a.lastName+a.firstName).localeCompare(b.lastName+b.firstName,'es')).forEach(s=>{
+        let tot=0,pres=0;
+        for(const k in state.attendance){
+          if(!k.startsWith(co.id+'_')) continue;
+          const a=state.attendance[k][s.id]; if(a===undefined) continue;
+          tot++; if(typeof a==='string'?(a==='P'||a==='T'):(a.h1!=='A'&&a.h2!=='A')) pres++;
+        }
+        const pct=tot>0?Math.round(pres/tot*100):100;
+        r+=`    ${pct>=80?'✅':pct>=60?'⚠️':'❌'} ${s.lastName}, ${s.firstName}: ${pct}% (${pres}/${tot} días)\n`;
+      });
+    }); r+='\n';
+  });
+  showPreview('📅 Vista previa — Cierre anual', r+`_ProfeApp · Cierre Noviembre ${y}_`);
+}
+
+function reporteAusentes() {
+  let r=`📋 *SIN DOCUMENTACIÓN*\n\n`;
+  state.schools.forEach(sc=>{
+    let ss=''; sc.courses?.forEach(co=>{
+      let cs=''; co.students?.forEach(s=>{
+        const issues=[]; if(!s.fichaFamilia) issues.push('sin ficha'); if(!s.aptoMedico) issues.push('sin apto');
+        if(issues.length) cs+=`    • ${s.lastName}, ${s.firstName} — ${issues.join(', ')}\n`;
+      });
+      if(cs) ss+=`  📚 ${co.name}\n${cs}`;
+    });
+    if(ss) r+=`🏫 *${sc.name}*\n${ss}\n`;
+  });
+  showPreview('📋 Vista previa — Documentación', r+`\n_ProfeApp · Ed. Física · PBA_`);
+}
+
+// CONFIG
+function showConfig() {
+  showModal(`
+    <div class="modal-title">⚙️ Configuración</div>
+    <div class="config-section">
+      <div class="config-section-title">Apariencia</div>
+      <div class="config-item" onclick="toggleTheme()">
+        <span class="config-icon">🎨</span>
+        <span class="config-label">${state.theme==='dark'?'☀️ Cambiar a modo claro':'🌙 Cambiar a modo oscuro'}</span>
+        <span class="config-arrow">›</span></div></div>
+    <div class="config-section">
+      <div class="config-section-title">Google Drive / Sheets</div>
+      <div class="config-item" onclick="showDriveConfig()"><span class="config-icon">📊</span><span class="config-label">Conectar Google Sheets</span><span class="config-arrow">›</span></div>
+      <div class="config-item" onclick="showDriveGuide()"><span class="config-icon">📖</span><span class="config-label">Guía paso a paso</span><span class="config-arrow">›</span></div></div>
+    <div class="config-section">
+      <div class="config-section-title">Datos</div>
+      <div class="config-item" onclick="exportData()"><span class="config-icon">📤</span><span class="config-label">Exportar datos (JSON)</span><span class="config-arrow">›</span></div>
+      <div class="config-item" onclick="importData()"><span class="config-icon">📥</span><span class="config-label">Importar datos</span><span class="config-arrow">›</span></div>
+      <div class="config-item" onclick="showBackupInfo()"><span class="config-icon">💾</span><span class="config-label">Estado del backup</span><span class="config-arrow">›</span></div></div>
+    <div class="config-section">
+      <div class="config-section-title">Acerca de</div>
+      <div class="config-item"><span class="config-icon">🏃</span><span class="config-label">ProfeApp v2.0 — Ed. Física PBA</span></div></div>`);
+}
+
+function showDriveGuide() {
+  showModal(`
+    <div class="modal-title">📖 Guía Google Sheets</div>
+    <div class="guide-steps">
+      <div class="guide-step"><div class="guide-step-num">1</div>
+        <div class="guide-step-body"><div class="guide-step-title">Ir a Google Drive</div>
+          <div class="guide-step-desc">Abrí drive.google.com</div></div></div>
+      <div class="guide-step"><div class="guide-step-num">2</div>
+        <div class="guide-step-body"><div class="guide-step-title">Nuevo Apps Script</div>
+          <div class="guide-step-desc">Nuevo → Más → Google Apps Script</div></div></div>
+      <div class="guide-step"><div class="guide-step-num">3</div>
+        <div class="guide-step-body"><div class="guide-step-title">Pegar el código</div>
+          <div class="guide-code">function doPost(e) {
+  var data = JSON.parse(e.postData.contents);
+  var ss = SpreadsheetApp.openById('TU_ID');
+  var sh = ss.getSheetByName('Backup') || ss.insertSheet('Backup');
+  sh.clearContents();
+  sh.getRange(1,1).setValue(JSON.stringify(data));
+  return ContentService.createTextOutput('OK');
+}</div></div></div>
+      <div class="guide-step"><div class="guide-step-num">4</div>
+        <div class="guide-step-body"><div class="guide-step-title">Desplegar como Web App</div>
+          <div class="guide-step-desc">Desplegar → Nueva implementación → Web App → Cualquier usuario</div></div></div>
+      <div class="guide-step"><div class="guide-step-num">5</div>
+        <div class="guide-step-body"><div class="guide-step-title">Copiar URL en Config</div>
+          <div class="guide-step-desc">Configuración → Conectar Google Sheets → pegar URL</div></div></div>
+    </div>`);
+}
+
+function showDriveConfig() {
+  showModal(`
+    <div class="modal-title">📊 Google Sheets</div>
+    <div class="form-group"><label class="form-label">URL del Web App</label>
+      <input class="form-input" id="driveUrl" placeholder="https://script.google.com/..." value="${localStorage.getItem('driveUrl')||''}"></div>
+    <button class="btn-primary" onclick="saveDriveUrl()">💾 Guardar URL</button>`);
+}
+
+function saveDriveUrl() {
+  const url=document.getElementById('driveUrl')?.value.trim();
+  if(url) localStorage.setItem('driveUrl',url);
+  showToast('✅ URL guardada'); closeModal();
+}
+
+function exportData() {
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=url; a.download=`profeapp_backup_${new Date().toISOString().split('T')[0]}.json`;
+  a.click(); URL.revokeObjectURL(url); showToast('📤 Datos exportados');
+}
+
+function importData() {
+  const input=document.createElement('input'); input.type='file'; input.accept='.json';
+  input.onchange=e=>{
+    const file=e.target.files[0]; if(!file) return;
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      try{ Object.assign(state,JSON.parse(ev.target.result)); saveToStorage(); closeModal(); renderHome(); showToast('✅ Datos importados'); }
+      catch(err){ showToast('⚠️ Error al importar'); }
+    }; reader.readAsText(file);
+  }; input.click();
+}
+
+function showBackupInfo() {
+  const saved=localStorage.getItem('profeapp_v1');
+  const size=saved?Math.round(saved.length/1024):0;
+  const students=state.schools.reduce((a,s)=>a+(s.courses?.reduce((b,c)=>b+(c.students?.length||0),0)||0),0);
+  showModal(`
+    <div class="modal-title">💾 Estado del backup</div>
+    <div class="data-row"><span class="data-label">📦 Tamaño</span><span class="data-value">${size} KB</span></div>
+    <div class="data-row"><span class="data-label">🏫 Colegios</span><span class="data-value">${state.schools.length}</span></div>
+    <div class="data-row"><span class="data-label">👥 Alumnos</span><span class="data-value">${students}</span></div>
+    <div class="data-row"><span class="data-label">💾 Guardado</span><span class="data-value">Automático en dispositivo</span></div>
+    <button class="btn-secondary" style="margin-top:16px" onclick="exportData()">📤 Exportar copia ahora</button>`);
+}
+
+function syncDrive() {
+  const url=localStorage.getItem('driveUrl');
+  if(!url){showToast('⚠️ Configurá Google Sheets primero');showConfig();return;}
+  showToast('🔄 Sincronizando...');
+  fetch(url,{method:'POST',body:JSON.stringify(state),headers:{'Content-Type':'application/json'}})
+    .then(r=>showToast(r.ok?'✅ Sincronizado con Drive':'⚠️ Error al sincronizar'))
+    .catch(()=>showToast('⚠️ Sin conexión a internet'));
+}
+
+// TABS
+function switchTab(name) {
+  const sc=document.getElementById('screen-school'); if(!sc) return;
+  sc.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  sc.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  const tabs=sc.querySelectorAll('.tab');
+  if(name==='cursos'&&tabs[0]) tabs[0].classList.add('active');
+  else if(name==='agenda'&&tabs[1]) tabs[1].classList.add('active');
+  document.getElementById('tab-'+name)?.classList.add('active');
+}
+
+function switchCourseTab(name) {
+  document.querySelectorAll('#screen-course .tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('#screen-course .tab-content').forEach(t=>t.classList.remove('active'));
+  if(event?.currentTarget) event.currentTarget.classList.add('active');
+  document.getElementById('ctab-'+name)?.classList.add('active');
+  if (name === 'asistencia') {
+    // Ensure date input always has today's date if empty
+    const dateInput = document.getElementById('attendanceDate');
+    if (dateInput && !dateInput.value) {
+      dateInput.value = new Date().toISOString().split('T')[0];
+    }
+    loadAttendance();
+  }
+  if (name === 'evaluaciones') {
+    const sc = state.schools.find(s => s.id === state.currentSchoolId);
+    const co = sc?.courses?.find(c => c.id === state.currentCourseId);
+    if (co) renderEvaluations(co);
+  }
+  if (name === 'calificaciones') {
+    const sc = state.schools.find(s => s.id === state.currentSchoolId);
+    const co = sc?.courses?.find(c => c.id === state.currentCourseId);
+    if (co) renderCalificaciones(co);
+  }
+}
+
+function switchStudentTab(name) {
+  document.querySelectorAll('#screen-student .tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('#screen-student .tab-content').forEach(t=>t.classList.remove('active'));
+  if(event?.currentTarget) event.currentTarget.classList.add('active');
+  document.getElementById('stab-'+name)?.classList.add('active');
+}
+
+// MODAL & TOAST
+function showModal(html) {
+  const b=document.getElementById('modalBody'), o=document.getElementById('modalOverlay');
+  if(b) b.innerHTML=html; if(o) o.classList.remove('hidden');
+}
+
+function closeModal(e) {
+  if(e&&e.target!==document.getElementById('modalOverlay')) return;
+  document.getElementById('modalOverlay')?.classList.add('hidden');
+}
+
+function showToast(msg,duration=2500) {
+  const t=document.getElementById('toast'); if(!t) return;
+  t.textContent=msg; t.classList.remove('hidden');
+  setTimeout(()=>t.classList.add('hidden'),duration);
+}
+
+// EDIT AGENDA ITEM
+function showEditAgendaItem(itemId) {
+  const item = (state.agendaGlobal||[]).find(a => a.id === itemId);
+  if (!item) return;
+  const schoolOptions = state.schools.map(s=>`<option value="${s.id}" ${item.schoolId===s.id?'selected':''}>${s.name}</option>`).join('');
+  showModal(`
+    <div class="modal-title">✏️ Editar evento</div>
+    <div class="form-group"><label class="form-label">Título *</label>
+      <input class="form-input" id="editAgTitle" value="${item.title}"></div>
+    <div class="form-group"><label class="form-label">Descripción</label>
+      <textarea class="form-textarea" id="editAgDesc">${item.description||''}</textarea></div>
+    <div class="form-group"><label class="form-label">Fecha</label>
+      <input class="form-input" id="editAgDate" type="date" value="${item.date}"></div>
+    <div class="form-group"><label class="form-label">Hora</label>
+      <input class="form-input" id="editAgTime" type="time" value="${item.time||''}"></div>
+    ${schoolOptions?`<div class="form-group"><label class="form-label">Colegio</label>
+      <select class="form-select" id="editAgSchool"><option value="">General</option>${schoolOptions}</select></div>`:''}
+    <button class="btn-primary" onclick="saveEditAgendaItem('${itemId}')">💾 Guardar cambios</button>
+    <button class="btn-danger" style="margin-top:8px" onclick="deleteAgendaItem('${itemId}')">🗑️ Eliminar evento</button>
+  `);
+}
+
+function saveEditAgendaItem(itemId) {
+  const item = (state.agendaGlobal||[]).find(a => a.id === itemId);
+  if (!item) return;
+  const title = document.getElementById('editAgTitle')?.value.trim();
+  if (!title) { showToast('⚠️ Escribí un título'); return; }
+  item.title = title;
+  item.description = document.getElementById('editAgDesc')?.value.trim()||'';
+  item.date = document.getElementById('editAgDate')?.value||item.date;
+  item.time = document.getElementById('editAgTime')?.value||'';
+  item.schoolId = document.getElementById('editAgSchool')?.value||item.schoolId||'';
+  saveToStorage(); closeModal();
+  const sc = state.schools.find(s => s.id === state.currentSchoolId);
+  if (sc) renderSchoolAgenda(sc);
+  renderAgendaGlobalContent();
+  showToast('✅ Evento actualizado');
+}
+
+function deleteAgendaItem(itemId) {
+  state.agendaGlobal = (state.agendaGlobal||[]).filter(a => a.id !== itemId);
+  saveToStorage(); closeModal();
+  const sc = state.schools.find(s => s.id === state.currentSchoolId);
+  if (sc) renderSchoolAgenda(sc);
+  renderAgendaGlobalContent();
+  showToast('🗑️ Evento eliminado');
+}
+
+// PWA
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault(); deferredPrompt=e;
+  setTimeout(()=>{ if(deferredPrompt) showToast('💡 Instalá la app: Menú → Agregar a pantalla de inicio'); },3000);
+});
+</script>
+</body>
+</html>
